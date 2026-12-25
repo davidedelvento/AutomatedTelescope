@@ -16,7 +16,7 @@ tongue_r = 4.0
 clear = 0.4        # gap per side
 
 # Bracket
-length = 90.0      # along the slide; use 5 for a test slice
+length = 90.0      # along the slide; use 15 for a test slice
 wall = 4.0         # minimum side wall
 web = 5.0          # plate between the two channels
 lip_t = 4.0
