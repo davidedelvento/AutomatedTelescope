@@ -1,0 +1,66 @@
+"""Slide-on bracket: aluminium box below, Pi/Pico box above. Units: mm.
+XY is the top-view profile; Z is the sliding direction."""
+from build123d import *
+
+# Aluminium box (measured)
+alu_w, alu_t = 127.0, 25.4
+alu_r_web = 5.0    # "bottom fillet" GUESS
+alu_r_lip = 5.0    # "top fillet" GUESS
+
+# Tongue of the Pi/Pico box (ours to choose)
+tongue_w, tongue_t = 120.0, 12.0
+neck_w = 90.0
+tongue_r = 4.0
+
+# Fit
+clear = 0.4        # gap per side
+
+# Bracket
+length = 30.0      # along the slide; use 5 for a test slice
+wall = 4.0         # minimum side wall
+web = 5.0          # plate between the two channels
+lip_t = 4.0
+alu_lip = 15.0     # how far the lower lips reach over the alu box
+outer_r = 2.0
+
+# Derived
+low_w, low_h = alu_w + 2 * clear, alu_t + 2 * clear
+up_w, up_h = tongue_w + 2 * clear, tongue_t + 2 * clear
+low_open = low_w - 2 * alu_lip
+up_open = neck_w + 2 * clear
+out_w = max(low_w, up_w) + 2 * wall
+out_h = lip_t + low_h + web + up_h + lip_t
+
+y_low = lip_t                  # floor of lower cavity
+y_up = y_low + low_h + web     # floor of upper cavity
+bottom = (Align.CENTER, Align.MIN)
+
+
+def cavity(w, h, y, r_bottom, r_top):
+    """Rectangle with separate radii for its lower and upper corners."""
+    s = Pos(0, y) * Rectangle(w, h, align=bottom)
+    s = fillet(s.vertices().group_by(Axis.Y)[0], r_bottom)
+    return fillet(s.vertices().group_by(Axis.Y)[-1], r_top)
+
+
+def opening(w, y):
+    """Slot through a lip."""
+    return Pos(0, y) * Rectangle(w, lip_t + 2, align=bottom)
+
+
+profile = Rectangle(out_w, out_h, align=bottom)
+profile = fillet(profile.vertices(), outer_r)
+# Lower channel: lips at the bottom, web above
+profile -= cavity(low_w, low_h, y_low, alu_r_lip + clear, alu_r_web + clear)
+profile -= opening(low_open, -1)
+# Upper channel: web below, lips at the top
+profile -= cavity(up_w, up_h, y_up, tongue_r, tongue_r)
+profile -= opening(up_open, y_up + up_h - 1)
+
+part = extrude(profile, amount=length)
+
+if __name__ == "__main__":
+    assert part.is_valid and len(part.solids()) == 1, "bad geometry"
+    export_stl(part, "bracket.stl")
+    export_step(part, "bracket.step")
+    print("size:", part.bounding_box().size)
