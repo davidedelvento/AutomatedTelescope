@@ -4,8 +4,8 @@ from build123d import *
 
 # Aluminium box (measured)
 alu_w, alu_t = 127.0, 25.4
-alu_r_web = 5.0    # "bottom fillet" GUESS
-alu_r_lip = 5.0    # "top fillet" GUESS
+alu_r_web = 6.0    # "bottom fillet" GUESS
+alu_r_lip = 1.0    # "top fillet" GUESS
 
 # Tongue of the Pi/Pico box (ours to choose)
 tongue_w, tongue_t = 120.0, 12.0
@@ -16,11 +16,11 @@ tongue_r = 4.0
 clear = 0.4        # gap per side
 
 # Bracket
-length = 30.0      # along the slide; use 5 for a test slice
+length = 90.0      # along the slide; use 5 for a test slice
 wall = 4.0         # minimum side wall
 web = 5.0          # plate between the two channels
 lip_t = 4.0
-alu_lip = 15.0     # how far the lower lips reach over the alu box
+alu_lip = 8.0     # how far the lower lips reach over the alu box
 outer_r = 2.0
 
 # Derived
