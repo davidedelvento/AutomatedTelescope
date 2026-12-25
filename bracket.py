@@ -58,6 +58,7 @@ profile -= cavity(up_w, up_h, y_up, tongue_r, tongue_r)
 profile -= opening(up_open, y_up + up_h - 1)
 
 part = extrude(profile, amount=length)
+part += Pos(0, alu_t + tongue_t + wall, wall/2) * Box(tongue_w + 2 * wall, tongue_t + 2 * wall + 3 * clear, wall)  # not sure why 3*clear to get it right..
 
 if __name__ == "__main__":
     assert part.is_valid and len(part.solids()) == 1, "bad geometry"
