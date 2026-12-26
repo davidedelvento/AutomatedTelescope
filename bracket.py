@@ -31,7 +31,7 @@ plate_z = alu_len + end_play   # inner face of the C's plate
 lip_len = 12.0                 # how far the return reaches back
 cplate_len = plate_z + wall - length + 1
 cplate_top = alu_t + 2 * wall
-cplate_wid = alu_w - alu_r_web * 2
+cplate_wid = tongue_w - tongue_r * 2
 il_len = 50                    # length of the interlocking section
 
 # Derived
