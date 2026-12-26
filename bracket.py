@@ -142,6 +142,26 @@ def corner(y, z):
 C_plate = fillet(corner(y_up - web, plate_z), r_web_in)
 C_plate = fillet(corner(lip_t, plate_z), r_lip_in)
 
+# ease insertion of the 492 (chamfer) and fillet all the outside for nicer feel
+lead_c = 2.5                      # lead-in for the 492
+tip_z = plate_z - lip_len
+
+C_plate = chamfer(corner(lip_t, tip_z), lead_c)     # the 492 chamfer
+C_plate = fillet(corner(lip_t, tip_z + lead_c), 1.0) # smoothed out
+C_plate = fillet(corner(0, tip_z), 1.0)             # other side of the tip
+C_plate = fillet(corner(0, plate_z + wall), 2.0)    # far corners
+C_plate = fillet(corner(y_up, plate_z + wall), 2.0)
+
+# Soften the side edges, only beyond the bracket (Z > length)
+sides = C_plate.edges().filter_by(
+    lambda e: isclose(abs(e.bounding_box().min.X), cplate_wid / 2, abs_tol=1e-3)
+    and isclose(e.bounding_box().size.X, 0, abs_tol=1e-3)
+    and e.bounding_box().min.Z > length - 0.01)
+softened = fillet(sides, 1.0)
+beyond = Pos(0, 0, length) * Box(out_w, 3 * out_h, length,
+    align=(Align.CENTER, Align.CENTER, Align.MIN))
+C_plate -= (C_plate - softened) & beyond
+
 if __name__ == "__main__":
 
     for p,n in zip([part, C_plate], ["bracket", "C-plate"]):
