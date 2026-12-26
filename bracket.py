@@ -89,5 +89,5 @@ if __name__ == "__main__":
 
     for p,n in zip([part, C_plate], ["bracket", "C-plate"]):
         assert p.is_valid and len(p.solids()) == 1, "bad geometry for " + n
-        export_stl(p, n + ".stl")
+        export_stl(p, n + ".stl")                        # could be export_step if desired
         print("size for", n, p.bounding_box().size)
