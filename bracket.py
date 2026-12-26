@@ -140,6 +140,7 @@ C_plate += Pos(0, 0, plate_z) * Box(cplate_wid, cplate_top, wall, align=(Align.C
 # Return lip on the C plate
 C_plate += Pos(0, 0, plate_z - lip_len) * Box(cplate_wid, lip_t, lip_len, align=(Align.CENTER, Align.MIN, Align.MIN))
 
+
 # round the inside part of the C-plate
 r_web_in = alu_r_web + clear
 r_lip_in = alu_r_lip + clear
@@ -164,7 +165,10 @@ C_plate = chamfer(corner(lip_t, tip_z), lead_c)     # the 492 chamfer
 C_plate = fillet(corner(lip_t, tip_z + lead_c), 1.0) # smoothed out
 C_plate = fillet(corner(0, tip_z), 1.0)             # other side of the tip
 C_plate = fillet(corner(0, plate_z + wall), 2.0)    # far corners
-C_plate = fillet(corner(y_up, plate_z + wall), 2.0)
+
+# Round the external-back of the C plate, to clear the mount cylinder
+r_far = 24.0
+C_plate = fillet(corner(y_up, plate_z + wall), r_far)   # was 2.0
 
 # Soften the side edges, only beyond the bracket (Z > length)
 sides = C_plate.edges().filter_by(
