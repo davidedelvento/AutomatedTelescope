@@ -76,6 +76,14 @@ tips = profile.vertices().filter_by(
 profile = fillet(tips, 1.0)
 
 part = extrude(profile, amount=length)
+
+# chamfer the top edges (unnecessary on the 492 side, too little on the Raspberry side)
+ends = part.faces().filter_by(Axis.Z).group_by(Axis.Z)
+part = chamfer(ends[0].edges() + ends[-1].edges(), 0.5)
+
+# chamfer the entry point for the 492 (bottom edge)
+# TODO
+
 part += Pos(0, y_up, 0) * Box(up_w + 2 * wall, out_h - y_up, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
 
 interlock = Box(cplate_wid, web / 2, il_len, align=(Align.CENTER, Align.MIN, Align.MIN))
