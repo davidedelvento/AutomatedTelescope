@@ -79,14 +79,15 @@ part += Pos(0, y_up, 0) * Box(up_w + 2 * wall, out_h - y_up, wall, align=(Align.
 
 ## C plate
 # wall
-part += Pos(0, y_up - web, length - 1) * Box(cplate_wid, web, cplate_len, align=(Align.CENTER, Align.MIN, Align.MIN))
+C_plate = Pos(0, y_up - web, length - 1) * Box(cplate_wid, web, cplate_len, align=(Align.CENTER, Align.MIN, Align.MIN))
 # top
-part += Pos(0, 0, plate_z) * Box(cplate_wid, cplate_top, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
+C_plate += Pos(0, 0, plate_z) * Box(cplate_wid, cplate_top, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
 # Return lip on the C plate
-part += Pos(0, 0, plate_z - lip_len) * Box(cplate_wid, lip_t, lip_len, align=(Align.CENTER, Align.MIN, Align.MIN))
+C_plate += Pos(0, 0, plate_z - lip_len) * Box(cplate_wid, lip_t, lip_len, align=(Align.CENTER, Align.MIN, Align.MIN))
 
 if __name__ == "__main__":
-    assert part.is_valid and len(part.solids()) == 1, "bad geometry"
-    export_stl(part, "bracket.stl")
-    export_step(part, "bracket.step")
-    print("size:", part.bounding_box().size)
+
+    for p,n in zip([part, C_plate], ["bracket", "C-plate"]):
+        assert p.is_valid and len(p.solids()) == 1, "bad geometry for " + n
+        export_stl(p, n + ".stl")
+        print("size for", n, p.bounding_box().size)
