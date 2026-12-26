@@ -19,10 +19,19 @@ clear = 0.4        # gap per side
 # Bracket
 length = 90.0      # along the slide; use 15 for a test slice
 wall = 4.0         # minimum side wall
-web = 5.0          # plate between the two channels
+web = 14.5         # plate between the two channels
 lip_t = 4.0
 alu_lip = 8.0     # how far the lower lips reach over the alu box
 outer_r = 2.0
+
+# C-part
+alu_len = alu_w
+end_play = 0.5
+plate_z = alu_len + end_play   # inner face of the C's plate
+lip_len = 12.0                 # how far the return reaches back
+cplate_len = plate_z + wall - length + 1
+cplate_top = alu_t + 2 * wall
+cplate_wid = alu_w - alu_r_web * 2
 
 # Derived
 low_w, low_h = alu_w + 2 * clear, alu_t + 2 * clear
@@ -67,6 +76,14 @@ profile = fillet(tips, 1.0)
 
 part = extrude(profile, amount=length)
 part += Pos(0, y_up, 0) * Box(up_w + 2 * wall, out_h - y_up, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
+
+## C plate
+# wall
+part += Pos(0, y_up - web, length - 1) * Box(cplate_wid, web, cplate_len, align=(Align.CENTER, Align.MIN, Align.MIN))
+# top
+part += Pos(0, 0, plate_z) * Box(cplate_wid, cplate_top, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
+# Return lip on the C plate
+part += Pos(0, 0, plate_z - lip_len) * Box(cplate_wid, lip_t, lip_len, align=(Align.CENTER, Align.MIN, Align.MIN))
 
 if __name__ == "__main__":
     assert part.is_valid and len(part.solids()) == 1, "bad geometry"
