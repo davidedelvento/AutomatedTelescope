@@ -2,6 +2,7 @@
 XY is the top-view profile; Z is the sliding direction."""
 from build123d import *
 from math import isclose
+import argparse
 
 # Aluminium box (measured)
 alu_w, alu_t = 127.0, 25.4
@@ -194,8 +195,14 @@ for x in (-screw_x, screw_x):
     C_plate -= cutter
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-t", "--test", action="store_true", help="Create small pieces for test prints, rather than production ones")
+    args = parser.parse_args()
 
+    bounding = Pos(35, y_up - web / 2, 65) * Box(30, web, 60)
     for p,n in zip([part, C_plate], ["bracket", "C-plate"]):
         assert p.is_valid and len(p.solids()) == 1, "bad geometry for " + n
+        if args.test:
+            p = p & bounding
         export_stl(p, n + ".stl")                        # could be export_step if desired
         print("size for", n, p.bounding_box().size)
