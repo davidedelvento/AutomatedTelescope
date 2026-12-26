@@ -15,7 +15,7 @@ neck_w = 90.0
 tongue_r = 4.0
 
 # Fit
-clear = 0.4        # gap per side
+clear = 0.5        # gap per side
 
 # Bracket
 length = 90.0      # along the slide; use 15 for a test slice
