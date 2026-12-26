@@ -126,6 +126,22 @@ C_plate += Pos(0, 0, plate_z) * Box(cplate_wid, cplate_top, wall, align=(Align.C
 # Return lip on the C plate
 C_plate += Pos(0, 0, plate_z - lip_len) * Box(cplate_wid, lip_t, lip_len, align=(Align.CENTER, Align.MIN, Align.MIN))
 
+# round the inside part of the C-plate
+r_web_in = alu_r_web + clear
+r_lip_in = alu_r_lip + clear
+
+def corner(y, z):
+    """The C plate's edge running along X through (y, z)."""
+    found = C_plate.edges().filter_by(Axis.X).filter_by(
+        lambda e: isclose(e.center().Y, y, abs_tol=1e-3)
+        and isclose(e.center().Z, z, abs_tol=1e-3))
+    assert len(found) == 1, f"expected one edge, got {len(found)}"
+    return found[0]
+
+# round the inside part of the C-plate to fit the 492
+C_plate = fillet(corner(y_up - web, plate_z), r_web_in)
+C_plate = fillet(corner(lip_t, plate_z), r_lip_in)
+
 if __name__ == "__main__":
 
     for p,n in zip([part, C_plate], ["bracket", "C-plate"]):
