@@ -29,7 +29,7 @@ alu_len = alu_w
 end_play = 0.5
 plate_z = alu_len + end_play   # inner face of the C's plate
 lip_len = 12.0                 # how far the return reaches back
-cplate_len = plate_z + wall - length + 1
+cplate_len = plate_z + wall - length
 cplate_top = alu_t + 2 * wall
 cplate_wid = tongue_w - tongue_r * 2
 il_len = 50                    # length of the interlocking section
@@ -92,7 +92,7 @@ part -= Pos(0, y_up - web / 2, length - il_len) * interlock
 
 ## C plate
 # wall
-C_plate = Pos(0, y_up - web, length - 1) * Box(cplate_wid, web, cplate_len, align=(Align.CENTER, Align.MIN, Align.MIN))
+C_plate = Pos(0, y_up - web, length) * Box(cplate_wid, web, cplate_len, align=(Align.CENTER, Align.MIN, Align.MIN))
 
 # interlock section
 C_plate += Pos(0, y_up - web / 2, length - il_len) * interlock
