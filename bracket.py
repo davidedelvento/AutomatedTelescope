@@ -1,6 +1,7 @@
 """Slide-on bracket: aluminium box below, Pi/Pico box above. Units: mm.
 XY is the top-view profile; Z is the sliding direction."""
 from build123d import *
+from math import isclose
 
 # Aluminium box (measured)
 alu_w, alu_t = 127.0, 25.4
@@ -56,6 +57,13 @@ profile -= opening(low_open, -1)
 # Upper channel: web below, lips at the top
 profile -= cavity(up_w, up_h, y_up, tongue_r, tongue_r)
 profile -= opening(up_open, y_up + up_h - 1)
+
+# Round the lip tips (2D)
+tips = profile.vertices().filter_by(
+    lambda v: any(isclose(abs(v.X), w / 2, abs_tol=1e-3)
+                  for w in (low_open, up_open)))
+
+profile = fillet(tips, 1.0)
 
 part = extrude(profile, amount=length)
 part += Pos(0, alu_t + tongue_t + wall, wall/2) * Box(tongue_w + 2 * wall, tongue_t + 2 * wall + 3 * clear, wall)  # not sure why 3*clear to get it right..
