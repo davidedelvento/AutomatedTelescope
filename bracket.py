@@ -177,7 +177,7 @@ beyond = Pos(0, 0, length) * Box(out_w, 3 * out_h, length,
 C_plate -= (C_plate - softened) & beyond
 
 screw_d, head_d, head_h = 3.4, 6.3, 2.0
-nut_af, nut_pocket = 10, 3.5     # nut_af: update after your test print
+nut_af, nut_pocket = 10.5, 3.5     # nut_af: update after your test print
 screw_x = 35.0
 screw_z = length - il_len / 3
 
