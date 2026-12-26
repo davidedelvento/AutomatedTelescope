@@ -32,6 +32,7 @@ lip_len = 12.0                 # how far the return reaches back
 cplate_len = plate_z + wall - length + 1
 cplate_top = alu_t + 2 * wall
 cplate_wid = alu_w - alu_r_web * 2
+il_len = 50                    # length of the interlocking section
 
 # Derived
 low_w, low_h = alu_w + 2 * clear, alu_t + 2 * clear
@@ -76,6 +77,10 @@ profile = fillet(tips, 1.0)
 
 part = extrude(profile, amount=length)
 part += Pos(0, y_up, 0) * Box(up_w + 2 * wall, out_h - y_up, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
+
+interlock = Box(cplate_wid, web / 2, il_len, align=(Align.CENTER, Align.MIN, Align.MIN))
+interlock -= Pos(0, 0, il_len / 4) * Box(cplate_wid, web / 4, il_len / 4, align=(Align.CENTER, Align.MIN, Align.MIN))
+part -= Pos(0, y_up - web / 2, length - il_len) * interlock
 
 ## C plate
 # wall
