@@ -85,8 +85,13 @@ part -= Pos(0, y_up - web / 2, length - il_len) * interlock
 ## C plate
 # wall
 C_plate = Pos(0, y_up - web, length - 1) * Box(cplate_wid, web, cplate_len, align=(Align.CENTER, Align.MIN, Align.MIN))
+
+# interlock section
+C_plate += Pos(0, y_up - web / 2, length - il_len) * interlock
+
 # top
 C_plate += Pos(0, 0, plate_z) * Box(cplate_wid, cplate_top, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
+
 # Return lip on the C plate
 C_plate += Pos(0, 0, plate_z - lip_len) * Box(cplate_wid, lip_t, lip_len, align=(Align.CENTER, Align.MIN, Align.MIN))
 
