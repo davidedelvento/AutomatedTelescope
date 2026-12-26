@@ -73,19 +73,34 @@ tips = profile.vertices().filter_by(
     lambda v: any(isclose(abs(v.X), w / 2, abs_tol=1e-3)
                   for w in (low_open, up_open)))
 
+sharp = profile
 profile = fillet(tips, 1.0)
 
 part = extrude(profile, amount=length)
 
-# chamfer the top edges (unnecessary on the 492 side, too little on the Raspberry side)
-ends = part.faces().filter_by(Axis.Z).group_by(Axis.Z)
-part = chamfer(ends[0].edges() + ends[-1].edges(), 0.5)
+entry_492, entry_pi = 1.5, 1.5
 
-# chamfer the entry point for the 492 (bottom edge)
-# TODO
+# The two channel cross-sections (the empty space inside the profile)
+voids = (Rectangle(out_w, out_h, align=bottom) - sharp).faces()
+low_void, up_void = voids.sort_by(lambda f: f.area)[-2:].sort_by(Axis.Y)
 
+def lead_in(void, size):
+    """45 degree funnel, flaring from the channel (Z = -size) out to Z = 0."""
+    face = Pos(0, 0, -size) * void
+    return extrude(face, amount=size, dir=(0, 0, 1), taper=-45)
+
+# chamfer 492 entry, at Z = 0
+part -= mirror(lead_in(low_void, entry_492), Plane.XY)
+
+# chamfer Pi box entry, at Z = length, only above the floor so the C plate seat stays flat
+above_floor = Pos(0, y_up, 0) * Box(out_w, out_h, 3 * length,
+                                    align=(Align.CENTER, Align.MIN, Align.CENTER))
+part -= (Pos(0, 0, length) * lead_in(up_void, entry_pi)) & above_floor
+
+# Pi box end stop
 part += Pos(0, y_up, 0) * Box(up_w + 2 * wall, out_h - y_up, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
 
+# Interlock section (to be carved out of the main bracket and added to the C-plate)
 interlock = Box(cplate_wid, web / 2, il_len, align=(Align.CENTER, Align.MIN, Align.MIN))
 interlock -= Pos(0, 0, il_len / 4) * Box(cplate_wid, web / 4, il_len / 4, align=(Align.CENTER, Align.MIN, Align.MIN))
 part -= Pos(0, y_up - web / 2, length - il_len) * interlock
