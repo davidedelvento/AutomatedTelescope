@@ -66,7 +66,7 @@ tips = profile.vertices().filter_by(
 profile = fillet(tips, 1.0)
 
 part = extrude(profile, amount=length)
-part += Pos(0, alu_t + tongue_t + wall, wall/2) * Box(tongue_w + 2 * wall, tongue_t + 2 * wall + 3 * clear, wall)  # not sure why 3*clear to get it right..
+part += Pos(0, y_up, 0) * Box(up_w + 2 * wall, out_h - y_up, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
 
 if __name__ == "__main__":
     assert part.is_valid and len(part.solids()) == 1, "bad geometry"
