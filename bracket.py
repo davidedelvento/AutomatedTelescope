@@ -162,6 +162,24 @@ beyond = Pos(0, 0, length) * Box(out_w, 3 * out_h, length,
     align=(Align.CENTER, Align.CENTER, Align.MIN))
 C_plate -= (C_plate - softened) & beyond
 
+screw_d, head_d, head_h = 3.4, 6.3, 2.0
+nut_af, nut_pocket = 10, 3.5     # nut_af: update after your test print
+screw_x = 35.0
+screw_z = length - il_len / 3
+
+def screw_cutter(x):
+    """Head recess, through hole and nut pocket, built along Z then laid along Y."""
+    up = (Align.CENTER, Align.CENTER, Align.MIN)
+    hole = Cylinder(screw_d / 2, web, align=up)
+    nut = extrude(RegularPolygon(nut_af / 2, 4, major_radius=False), amount=nut_pocket)
+    head = Pos(0, 0, web - head_h) * Cylinder(head_d / 2, head_h, align=up)
+    return Pos(x, y_up - web, screw_z) * Rot(X=-90) * (hole + nut + head)
+
+for x in (-screw_x, screw_x):
+    cutter = screw_cutter(x)
+    part -= cutter
+    C_plate -= cutter
+
 if __name__ == "__main__":
 
     for p,n in zip([part, C_plate], ["bracket", "C-plate"]):
