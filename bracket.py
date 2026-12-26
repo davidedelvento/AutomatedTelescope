@@ -100,6 +100,14 @@ part -= (Pos(0, 0, length) * lead_in(up_void, entry_pi)) & above_floor
 # Pi box end stop
 part += Pos(0, y_up, 0) * Box(up_w + 2 * wall, out_h - y_up, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
 
+# rounding pretty much every edge (round fillet at the top, chamfer at the bottom since fillet at the plate prints poorly)
+edge_bed, edge_top = 0.6, 1.0
+outline = Rectangle(out_w, out_h, align=bottom)
+envelope = extrude(fillet(outline.vertices(), outer_r), amount=length)
+envelope = chamfer(envelope.faces().sort_by(Axis.Z)[0].edges(), edge_bed)
+envelope = fillet(envelope.faces().sort_by(Axis.Z)[-1].edges(), edge_top)
+part &= envelope
+
 # Interlock section (to be carved out of the main bracket and added to the C-plate)
 interlock = Box(cplate_wid, web / 2, il_len, align=(Align.CENTER, Align.MIN, Align.MIN))
 interlock -= Pos(0, 0, il_len / 4) * Box(cplate_wid, web / 4, il_len / 4, align=(Align.CENTER, Align.MIN, Align.MIN))
