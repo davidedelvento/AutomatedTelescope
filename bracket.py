@@ -111,7 +111,20 @@ part &= envelope
 # Interlock section (to be carved out of the main bracket and added to the C-plate)
 interlock = Box(cplate_wid, web / 2, il_len, align=(Align.CENTER, Align.MIN, Align.MIN))
 interlock -= Pos(0, 0, il_len / 4) * Box(cplate_wid, web / 4, il_len / 4, align=(Align.CENTER, Align.MIN, Align.MIN))
-part -= Pos(0, y_up - web / 2, length - il_len) * interlock
+
+# Make sure the pocket is slightly large to accomodate the interlock tongue
+gap = 0.2
+low = (Align.CENTER, Align.MIN, Align.MIN)
+pocket_w = cplate_wid + 2 * gap                 # gap on both sides
+
+# Pocket for the C plate's tongue, longer by the gap
+pocket = Pos(0, y_up - web / 2, length - il_len - gap) * Box(pocket_w, web / 2, il_len + gap, align=low)
+# Tooth left standing: shorter at both ends and on top
+tooth = Pos(0, y_up - web / 2, length - il_len * 3 / 4 + gap) * Box(pocket_w, web / 4 - gap, il_len / 4 - 2 * gap, align=low)
+part -= pocket - tooth
+
+# Gap at the other step, where the C plate's wall begins (Z = length)
+part -= Pos(0, y_up - web, length - gap) * Box(pocket_w, web / 2, gap, align=low)
 
 ## C plate
 # wall
