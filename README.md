@@ -47,16 +47,6 @@ Work in progress.
   perfboard enclosure; remote focuser. See the roadmap in
   [docs/handoff](docs/handoff/0_slew_controller_gm8_492.md).
 
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| [docs/hardware.md](docs/hardware.md) | Circuit, measured behavior of the 492 drive, notes for adapting to other mounts |
-| [docs/handoff/](docs/handoff/) | Design decisions and roadmap, written as a briefing for continuing the work in a new session |
-| [pico/](pico/) | Pico firmware (MicroPython) with its host tool, and bench tests for the circuit |
-| [pi/](pi/) | Raspberry Pi setup and verification (camera, plate solver, Pico) |
-| [3Dprint/](3Dprint/) | Parametric bracket that mounts the Pi/Pico enclosure on the 492 drive box |
-
 ## Getting started
 
 1. Build the circuit ([docs/hardware.md](docs/hardware.md)) and check it with the
@@ -86,6 +76,17 @@ very easy to deal with.
 
 There are no limit switches. Test with the motors unloaded, keep an eye on the
 mount during first runs, and keep the firmware's `max_ms` limit low.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| [docs/hardware.md](docs/hardware.md) | Circuit, measured behavior of the 492 drive, notes for adapting to other mounts |
+| [docs/handoff/](docs/handoff/) | Design decisions and roadmap, written as a briefing for continuing the work in a new session |
+| [pico/](pico/) | Pico firmware (MicroPython) with its host tool, and bench tests for the circuit |
+| [pi/](pi/) | Raspberry Pi setup and verification (camera, plate solver, Pico) |
+| [3Dprint/](3Dprint/) | Parametric bracket that mounts the Pi/Pico enclosure on the 492 drive box |
+
 
 ## License
 
