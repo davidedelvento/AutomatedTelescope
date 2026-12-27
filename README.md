@@ -1,23 +1,30 @@
 # AutomatedTelescope
 
-Remote-controlled, semi-automated astrophotography on a motorized but non-GoTo equatorial mount,
+## What it is
+
+This repository is about building a DIY
+remote-controlled, semi-automated astrophotography on a motorized but non-GoTo equatorial mount,
 so imaging can be run from indoors on cold nights. It is designed for the
 **Losmandy GM8 with the 492 drive**, and can be adapted to other motorized
 mounts that accept direction commands as button (contact) closures, on a hand
 controller or autoguider port.
 
-A small computer at the telescope (a Raspberry Pi) takes the pictures
-(gphoto2), plate solves them (ASTAP) and, through a Raspberry Pi Pico wired to
+## How it is achieved
+
+A small computer at the telescope (a Raspberry Pi 5) takes the pictures
+(with gphoto2 connecting to a camera), plate solves them (with ASTAP) and,
+through a Raspberry Pi Pico wired to
 the mount with four optocouplers, "presses" the mount's direction buttons for
-timed intervals. The loop is closed by plate solving: solve, compute the
-offset, send a timed pulse, solve again. This recenters a target, or hops to a
+timed intervals, basically providing some sort of auto-guide and some sort of
+GoTo. The loop "solve, compute the position offset, send a timed pulse, solve again"
+recenters a target, or hops to a
 nearby one, from indoors. Imaging uses many short exposures stacked later, which
 tolerate imperfect polar alignment (again, easing the setup on cold nights).
 Strictly speaking the Pico is not needed, however with its
 lower level implementation and hardware watchdog it provides a safety net
 preventing the telescope from slewing at its faster rate on a computer free.
 
-This is not a GoTo system. The mount has no encoders or limit switches, and its
+This is not a "proper" GoTo system. The mount has no encoders or limit switches, and its
 fastest slew is about 0.1°/s, so crossing the sky takes many minutes. It is
 meant for centering and small moves. An imaging device is required, and for now
 the author uses a Nikon digital camera.
