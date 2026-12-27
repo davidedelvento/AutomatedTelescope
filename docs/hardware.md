@@ -1,0 +1,68 @@
+# Hardware
+
+The Pico drives four optocouplers whose outputs act as extra buttons in
+parallel with the hand controller, on the 492's HC/CCD jack (RJ-12).
+
+Diagrams: [single channel](../pico/test_pico/1_first_test_optocoupler_breadboard.svg),
+[four channels with the Pico](../pico/test_pico/2_four_channel_pico_optocoupler_breadboard_labeled.svg).
+
+## Parts
+
+- 1 Raspberry Pi Pico 2 (RP2350)
+- 4 × 2N2222A
+- 4 × optocoupler, Lite-On LTV-816 rank C (CTR 200 to 400%); the HCPL-817 / PC817 family is pin-compatible
+- 4 × R1 1 kΩ, 4 × R2 10 kΩ, 4 × R3 330 Ω
+- RJ-12 cable, and an RJ-12 splitter (it must pass all six pins) to keep the hand controller connected
+
+Most of these are available at [Sparkfun](https://www.sparkfun.com/)
+
+## Circuit (per channel)
+
+- Pico GPIO, through R1 (1 kΩ), to the transistor base. R2 (10 kΩ) from base to emitter. Emitter to Pico GND.
+- Transistor collector to the optocoupler LED cathode (pin 2).
+- Pico VBUS (5 V) through R3 (330 Ω) to the LED anode (pin 1). The LED gets about 11 mA.
+- Optocoupler collector (pin 4) to the channel's direction pin on the jack. The emitters (pin 3) of all four go to the jack's common pin.
+- The mount side shares no ground or supply with the Pico side; keep a physical gap on a perfboard.
+- Default GPIOs are GP2 to GP5. Which channel goes to which jack pin is found by trial and set in the firmware config.
+
+### Why the transistor stage
+
+The jack lines behave like a current source (about 3.5 mA when shorted, +1.6 V
+idle). Measured on the real drive, with a transistor driving the LED from 5 V:
+
+| LED resistor | LED current | Line voltage when pressed |
+|---|---|---|
+| 220 Ω | 17 mA | 50 to 60 mV |
+| 1 kΩ | 3.8 mA | 110 to 120 mV |
+| 1.1 kΩ | 3.5 mA | 130 mV |
+| 1.33 kΩ | 2.9 mA | does not work (line stays at 1.6 V) |
+
+The cutoff is sharp, at about 3 to 3.5 mA of LED current. A Pico pin alone
+(about 4.5 to 6 mA) leaves too little margin, so the transistor and 330 Ω stay.
+
+### Choosing optocouplers
+
+Screen a batch quickly: LED side 5 V through 1 kΩ, output side 5 V through
+about 1 kΩ, and measure the output voltage with the LED on. Rank C units read
+0.19 to 0.37 V in this test; a part near the minimum CTR reads well above 1 V.
+
+## The 492 drive
+
+Each hand controller button is a plain switch between its own pin and a shared
+common pin. The lines idle at +1.6 V (relative to common) and sink about 3.5 mA
+when shorted. Measured behavior, which differs from the manual in places:
+
+- **One direction pressed:** moves at the speed set by the G/S button on the drive box. It resets to 0.3x sidereal at every power-up.
+- **Fast slew:** press one direction, then immediately the opposite one. The mount moves in the first direction, fast (about 0.1°/s). Pressing B then A moves in direction B. It engages instantly and ignores the G/S setting.
+- **Releasing one of the two buttons first:** the mount keeps its direction but drops to the G/S speed. Release both at the same instant.
+- **Axes:** only one axis moves at a time; pressing both axes stops both or accepts only the first.
+- RA east and west rates differ slightly because tracking adds to or subtracts from the motion.
+
+Recommended G/S speed for recentering is 2x to 4x, set by hand at the start of a session.
+
+### Using the hand controller too
+
+With a splitter, the hand controller and the optocouplers work in parallel. If
+the hand controller holds one direction while the Pico holds the opposite one, the
+drive sees a fast slew. An optional toggle switch in the +5 V feed to the four R3
+resistors disables all remote moves and lets the hand controller take over.
