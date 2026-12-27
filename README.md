@@ -30,9 +30,9 @@ meant for centering and small moves. An imaging device is required, and for now
 the author uses a Nikon digital camera.
 
 ```
-camera --USB--> Raspberry Pi     --USB serial-->  Pico                    --4 optocouplers--> mount drive
-                gphoto2, ASTAP                    timed presses, safety     (hand controller can stay
-                                                                             connected in parallel)
+camera  -->  Raspberry Pi     -->  Raspberry Pico          -optocouplers->  mount drive
+             gphoto2, ASTAP        timed presses, safety                    (hand controller can stay
+                                                                            connected in parallel)
 ```
 
 ## Status
