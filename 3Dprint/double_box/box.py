@@ -17,8 +17,8 @@ perf_foot_h = perf_h + 2 * wall_cl + 2 * wall_t
 piboard_foot_w = piboard_w + wall_cl + wall_t
 piboard_foot_h = piboard_h + 2 * wall_cl + 2 * wall_t
 
-part = Box(perf_foot_w, perf_foot_h, bottom_tick, align=(Align.MIN, Align.MIN, Align.MIN))
-part += Pos(- piboard_foot_w, 0, 0) * Box(piboard_foot_w, piboard_foot_h, bottom_tick, align=(Align.MIN, Align.MIN, Align.MIN))
+part = Box(perf_foot_w, perf_foot_h, bottom_tick, align=(Align.MIN, Align.MAX, Align.MIN))
+part += Pos(- piboard_foot_w, 0, 0) * Box(piboard_foot_w, piboard_foot_h, bottom_tick, align=(Align.MIN, Align.MAX, Align.MIN))
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
