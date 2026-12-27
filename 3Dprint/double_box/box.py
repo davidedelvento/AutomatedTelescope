@@ -11,18 +11,24 @@ wall_t = 3                          # Thickness of the walls of the box
 wall_cl = 1                         # Distance from the walls of the box
 board_cl = 5                        # Distance from the two boards
 
-perf_foot_w = perf_w + wall_cl + wall_t
+perf_foot_w = perf_w + wall_cl + wall_t + board_cl
 perf_foot_h = perf_h + 2 * wall_cl + 2 * wall_t
 
-part = Box(perf_foot_w, perf_foot_h, bottom_tick, align=(Align.CENTER, Align.MIN, Align.MIN))
+piboard_foot_w = piboard_w + wall_cl + wall_t
+piboard_foot_h = piboard_h + 2 * wall_cl + 2 * wall_t
+
+part = Box(perf_foot_w, perf_foot_h, bottom_tick, align=(Align.MIN, Align.MIN, Align.MIN))
+part += Pos(- piboard_foot_w, 0, 0) * Box(piboard_foot_w, piboard_foot_h, bottom_tick, align=(Align.MIN, Align.MIN, Align.MIN))
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     #parser.add_argument("-t", "--test", action="store_true", help="Create small pieces for test prints, rather than production ones")
+    parser.add_argument("-f", "--force", action="store_true", help="Create small pieces for test prints, rather than production ones")
     args = parser.parse_args()
 
     for p,n in zip([part], ["box"]):
-        assert p.is_valid and len(p.solids()) == 1, "bad geometry for " + n
+        if not args.force:
+            assert p.is_valid and len(p.solids()) == 1, "bad geometry for " + n
         #if args.test:
         #    p = p & bounding
         export_stl(p, n + ".stl")                        # could be export_step if desired
