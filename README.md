@@ -49,8 +49,8 @@ Work in progress.
 
 ## Getting started
 
-1. Build the circuit ([docs/hardware.md](docs/hardware.md)) and check it with switches if it works on your mount controller.
-2. Repeat the test with the Pico's [bench tests](pico/test_pico/README.md).
+1. Build the [circuit](docs/hardware.md) and check if it works on your mount controller.
+2. Run the tests with the Pico's [bench tests](pico/test_pico/README.md).
 3. Flash the [firmware](pico/pico_fw_v0.1/README.md) and run its first-run checklist.
 4. Set up the [Pi](pi/README.md).
 5. Connect the mount, Dec axis first, motors unloaded, and calibrate the channel
