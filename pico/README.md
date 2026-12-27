@@ -5,7 +5,7 @@ crashes or has other problems, it might leave its output pins at a level
 which is making the telescope slew, potentially at its faster rate. If the computer
 is truly frozen, nothing will change there, and the slew will continue until the
 telescope hits something or (if you have a really ideal setup where you can not ever
-hit anything, it will make full turns and eventually pull the cables).
+hit anything) it will make full turns and eventually pull the cables.
 
 The Pico acts as a safety net in this circumstance: its
 lower level implementation is less likely to freeze itself; but even if it does, its
