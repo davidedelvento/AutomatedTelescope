@@ -1,4 +1,4 @@
-# Pico slew controller (v0.1, untested on hardware)
+# Pico slew controller (v0.1)
 
 Pico 2 (RP2350) + MicroPython. Presses the 492 drive's direction buttons through
 four optocoupler channels. The host decides, the Pico executes timed presses and
