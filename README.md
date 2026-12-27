@@ -1,25 +1,85 @@
+# AutomatedTelescope
 
-# Getting started
+Remote-controlled astrophotography on a motorized but non-GoTo equatorial mount,
+so imaging can be run from indoors on cold nights. It is designed for the
+**Losmandy GM8 with the 492 drive**, and can be adapted to other motorized
+mounts that accept direction commands as button (contact) closures, on a hand
+controller or autoguider port.
 
-Setup to do before a clear night
+A small computer at the telescope (a Raspberry Pi) takes the pictures
+(gphoto2), plate solves them (ASTAP) and, through a Raspberry Pi Pico wired to
+the mount with four optocouplers, "presses" the mount's direction buttons for
+timed intervals. The loop is closed by plate solving: solve, compute the
+offset, send a timed pulse, solve again. This recenters a target, or hops to a
+nearby one, from indoors. Imaging uses many short exposures stacked later, which
+tolerate imperfect polar alignment (again, easing the setup on cold nights).
+Strictly speaking the Pico is not needed, however with its
+lower level implementation and hardware watchdog it provides a safety net
+preventing the telescope from slewing at its faster rate on a computer free.
 
-Installations:
+This is not a GoTo system. The mount has no encoders or limit switches, and its
+fastest slew is about 0.1°/s, so crossing the sky takes many minutes. It is
+meant for centering and small moves. An imaging device is required, and for now
+the author uses a Nikon digital camera.
 
-- OS: install 64-bit Raspberry Pi OS (Lite is fine for headless use).
-- Packages: pyserial, gphoto2, and the arm64 ASTAP with its star database.
-  - sudo apt install astap-cli if available. Otherwise get the arm64 or amd64 build from hnsky.org, plus a star database. For your ~1.9° × 1.3° field with the 102 mm, I believe D50 is the right size, but check ASTAP's database table.
-- Serial access: add yourself to the dialout group so /dev/ttyACM0 works without sudo.
-- Pico: plug it into the Pi and run slewctl.py status.
-- Plate solve: solve a stored test image and time it, since solve time on the Pi 5 is the number I'd most like to know.
-- Camera: run gphoto2 --capture-image-and-download [--filename test.%C] with the D5500. If you use a desktop OS image, a file manager may grab the camera first, which Lite avoids.
-  - May need gphoto2 --auto-detect before
-- Test a solve on any existing star photo (an old astrophoto works fine), then run astap_cli -h and send me the output plus the command that worked. I want to write the solve step from the real flags, not from memory.
-- indiserver (?)
+```
+camera --USB--> Raspberry Pi --USB serial--> Pico --4 optocouplers--> mount drive
+                gphoto2, ASTAP              timed presses, safety     (hand controller can stay
+                                                                       connected in parallel)
+```
 
-Configuration:
+## Status
 
-* set G/S speed at 4x for everything but the longest focal lengths with barlow
+Early work in progress.
 
-Notes:
+- Done: circuit, perfboard/PCB, bench tests,
+  Pico firmware v0.1 (not fully validated yet on the mount), Pi setup notes,
+  design of the 3D-printed bracket.
+- Planned: host-side calibration (speeds, fast-slew gap, channel mapping) and
+  the plate-solve control loop; possibly an INDI/Ekos driver;
+  perfboard enclosure; remote focuser. See the roadmap in
+  [docs/handoff](docs/handoff/0_slew_controller_gm8_492.md).
 
-* For the calibration solves, I’d shoot JPEG (Large, Fine) through gphoto2, which ASTAP handles, and keep NEF for the real imaging runs, since astap_cli does not handle NEF (no need to)
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| [docs/hardware.md](docs/hardware.md) | Circuit, measured behavior of the 492 drive, notes for adapting to other mounts |
+| [docs/handoff/](docs/handoff/) | Design decisions and roadmap, written as a briefing for continuing the work in a new session |
+| [pico/](pico/) | Pico firmware (MicroPython) with its host tool, and bench tests for the circuit |
+| [pi/](pi/) | Raspberry Pi setup and verification (camera, plate solver, Pico) |
+| [3Dprint/](3Dprint/) | Parametric bracket that mounts the Pi/Pico enclosure on the 492 drive box |
+
+## Getting started
+
+1. Build the circuit ([docs/hardware.md](docs/hardware.md)) and check it with the
+   [bench tests](pico/test_pico/README.md), with the mount disconnected.
+2. Flash the [firmware](pico/pico_fw_v0.1/README.md) and run its first-run checklist.
+3. Set up the [Pi](pi/README.md).
+4. Connect the mount, Dec axis first, motors unloaded, and calibrate the channel
+   mapping and the fast-slew gap.
+
+## Adapting to another mount
+
+The Losmandy 492-specific parts are:
+
+- The 3D printed bracket
+- The fast-slew sequence (press a direction, then the
+  opposite one) and the channel and gap settings in the firmware config. 
+- The optocoupler electronics.
+
+For another mount, first measure on its control port: the idle voltage of each line, the
+current when shorted to common, and whether a button is a plain switch to the common
+pin. Then check the optocoupler margin ([docs/hardware.md](docs/hardware.md)). Alternatively
+you can plan for relais. This is the most important part, once that is done, a different
+bracket and a different `SLEW` implementation for e.g. dedicated speed buttons would be
+very easy to deal with.
+
+## Safety
+
+There are no limit switches. Test with the motors unloaded, keep an eye on the
+mount during first runs, and keep the firmware's `max_ms` limit low.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).
