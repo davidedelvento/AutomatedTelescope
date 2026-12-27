@@ -1,7 +1,7 @@
-# 3D-printed parts
+# 492 Attachment
 
-`492_attachment/` is a parametric slide-on bracket that mounts the
-Pi/Pico enclosure on the 492 drive's aluminium box. It produces two parts,
+This is a parametric slide-on bracket that mounts the
+Pi/Pico enclosures on the 492 drive's aluminium box. It produces two parts,
 `bracket.stl` and `C-plate.stl` which need to be screwed together. It is
 designed in Python using [build123d](https://build123d.readthedocs.io/en/latest/index.html)
 
