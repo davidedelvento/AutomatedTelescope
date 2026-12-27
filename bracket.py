@@ -167,8 +167,24 @@ C_plate = fillet(corner(0, tip_z), 1.0)             # other side of the tip
 C_plate = fillet(corner(0, plate_z + wall), 2.0)    # far corners
 
 # Round the external-back of the C plate, to clear the mount cylinder
-r_far = 24.0
-C_plate = fillet(corner(y_up, plate_z + wall), r_far)   # was 2.0
+wall_far = 8.0                     # wall thickness beyond the slope
+taper_z0 = length + 2
+y_far = y_up - web + wall_far
+taper_z1 = taper_z0 + 2 * (y_up - y_far)
+z_end = plate_z + wall
+
+trim = Polygon((y_up, taper_z0), (y_far, taper_z1), (y_far, z_end + 1),
+               (y_up + 1, z_end + 1), (y_up + 1, taper_z0), align=None)
+C_plate -= extrude(Plane.YZ * trim, amount=cplate_wid / 2 + 1, both=True)
+
+C_plate = fillet(corner(y_up, taper_z0), 10.0)    # ease into the slope
+C_plate = fillet(corner(y_far, taper_z1), 10.0)   # ease out of it
+
+r_far = 18.0
+C_plate = fillet(corner(y_far, z_end), r_far)
+
+# r_far = 24.0
+# C_plate = fillet(corner(y_up, plate_z + wall), r_far)   # was 2.0
 
 # Soften the side edges, only beyond the bracket (Z > length)
 sides = C_plate.edges().filter_by(
