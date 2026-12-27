@@ -8,13 +8,13 @@ makes sure nothing stays pressed.
 
 1. Flash MicroPython for the Pico 2 (RPI_PICO2 build, micropython.org).
 2. `pip install mpremote pyserial` on the laptop.
-3. Copy the firmware (main.py last):
+3. From this directory, copy the firmware (main.py last):
    ```
-   mpremote cp firmware/slew.py :
-   mpremote cp firmware/main.py :
+   mpremote cp slew.py :
+   mpremote cp main.py :
    mpremote reset
    ```
-4. Talk to it: `python3 host/slewctl.py status` (port `-p /dev/ttyACM0` by default).
+4. Talk to it: `python3 slewctl.py status` (port `-p /dev/ttyACM0` by default).
 
 **Updating later:** for 3 s after every boot the watchdog is not running and
 Ctrl-C/mpremote works. Replug the Pico, then copy within 3 s. A Ctrl-C after
