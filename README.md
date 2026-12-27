@@ -20,9 +20,9 @@ GoTo. The loop "solve, compute the position offset, send a timed pulse, solve ag
 recenters a target, or hops to a
 nearby one, from indoors. Imaging uses many short exposures stacked later, which
 tolerate imperfect polar alignment (again, easing the setup on cold nights).
-Strictly speaking the Pico is not needed, however with its
-lower level implementation and hardware watchdog it provides a safety net
-preventing the telescope from slewing at its faster rate on a computer free.
+Strictly speaking the Pico is not needed, however (with its
+lower level implementation and hardware watchdog) it provides a safety net
+preventing the telescope from slewing at its faster rate on a computer freeze.
 
 This is not a "proper" GoTo system. The mount has no encoders or limit switches, and its
 fastest slew is about 0.1°/s, so crossing the sky takes many minutes. It is
@@ -30,14 +30,14 @@ meant for centering and small moves. An imaging device is required, and for now
 the author uses a Nikon digital camera.
 
 ```
-camera --USB--> Raspberry Pi --USB serial--> Pico --4 optocouplers--> mount drive
-                gphoto2, ASTAP              timed presses, safety     (hand controller can stay
-                                                                       connected in parallel)
+camera --USB--> Raspberry Pi     --USB serial-->  Pico                    --4 optocouplers--> mount drive
+                gphoto2, ASTAP                    timed presses, safety     (hand controller can stay
+                                                                             connected in parallel)
 ```
 
 ## Status
 
-Early work in progress.
+Work in progress.
 
 - Done: circuit, perfboard/PCB, bench tests,
   Pico firmware v0.1 (not fully validated yet on the mount), Pi setup notes,
