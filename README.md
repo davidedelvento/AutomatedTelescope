@@ -49,11 +49,11 @@ Work in progress.
 
 ## Getting started
 
-1. Build the circuit ([docs/hardware.md](docs/hardware.md)) and check it with the
-   [bench tests](pico/test_pico/README.md), with the mount disconnected.
-2. Flash the [firmware](pico/pico_fw_v0.1/README.md) and run its first-run checklist.
-3. Set up the [Pi](pi/README.md).
-4. Connect the mount, Dec axis first, motors unloaded, and calibrate the channel
+1. Build the circuit ([docs/hardware.md](docs/hardware.md)) and check it with switches if it works on your mount controller.
+2. Repeat the test with the Pico's [bench tests](pico/test_pico/README.md).
+3. Flash the [firmware](pico/pico_fw_v0.1/README.md) and run its first-run checklist.
+4. Set up the [Pi](pi/README.md).
+5. Connect the mount, Dec axis first, motors unloaded, and calibrate the channel
    mapping and the fast-slew gap.
 
 ## Adapting to another mount
