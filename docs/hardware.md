@@ -1,4 +1,4 @@
-# Hardware
+# Electronics to be built.
 
 The Pico drives four optocouplers whose outputs act as extra buttons in
 parallel with the hand controller, on the 492's HC/CCD jack (RJ-12).
