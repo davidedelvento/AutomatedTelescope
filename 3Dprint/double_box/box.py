@@ -10,15 +10,25 @@ bottom_tick = 3                     # Thickness of the bottom of the box
 wall_t = 3                          # Thickness of the walls of the box
 wall_cl = 1                         # Distance from the walls of the box
 board_cl = 5                        # Distance from the two boards
+inner_box_h = 35                    # Inner height
 
-perf_foot_w = perf_w + wall_cl + wall_t + board_cl
-perf_foot_h = perf_h + 2 * wall_cl + 2 * wall_t
+perf_foot_w = perf_w + wall_cl + board_cl
+perf_foot_h = perf_h + 2 * wall_cl
 
-piboard_foot_w = piboard_w + wall_cl + wall_t
-piboard_foot_h = piboard_h + 2 * wall_cl + 2 * wall_t
+piboard_foot_w = piboard_w + wall_cl
+piboard_foot_h = piboard_h + 2 * wall_cl
 
+box_h = inner_box_h + 2 * bottom_tick
+
+# bottom
 part = Box(perf_foot_w, perf_foot_h, bottom_tick, align=(Align.MIN, Align.MAX, Align.MIN))
 part += Pos(- piboard_foot_w, 0, 0) * Box(piboard_foot_w, piboard_foot_h, bottom_tick, align=(Align.MIN, Align.MAX, Align.MIN))
+
+# Left wall
+part += Pos(perf_foot_w, 0, 0) * Box(wall_t, perf_foot_h, box_h, align=(Align.MIN, Align.MAX, Align.MIN))
+
+# Right wall
+part += Pos(-piboard_foot_w, 0, 0) * Box(wall_t, piboard_foot_h, box_h, align=(Align.MAX, Align.MAX, Align.MIN))
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
