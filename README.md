@@ -1,6 +1,6 @@
 # AutomatedTelescope
 
-Remote-controlled astrophotography on a motorized but non-GoTo equatorial mount,
+Remote-controlled, semi-automated astrophotography on a motorized but non-GoTo equatorial mount,
 so imaging can be run from indoors on cold nights. It is designed for the
 **Losmandy GM8 with the 492 drive**, and can be adapted to other motorized
 mounts that accept direction commands as button (contact) closures, on a hand
