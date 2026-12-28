@@ -1,2 +1,8 @@
 # place for related things which don't need to be in the repo, e.g. the ASTAP database
 untracked
+
+# per-user configuration and runtime data
+slewcal.json
+captures/
+__pycache__/
+*.pyc

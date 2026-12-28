@@ -1,0 +1,28 @@
+{
+  "astap": {
+    "path": "astap_cli",
+    "db": "",
+    "db_path": "",
+    "downsample": 0,
+    "max_stars": 500,
+    "timeout_s": 90
+  },
+  "camera": {
+    "gphoto2": "gphoto2",
+    "outdir": "~/captures",
+    "exposure_s": 5,
+    "set_config": {
+      "imageformat": "Large Fine",
+      "iso": "1600",
+      "shutterspeed": "5"
+    }
+  },
+  "sensor": { "width_mm": 23.5, "height_mm": 15.6 },
+  "fov_basis": "height",
+  "setups": {
+    "refractor_102_f7": { "focal_mm": 714 },
+    "refractor_102_barlow2x": { "focal_mm": 1428 },
+    "newton_203_f4.5": { "focal_mm": 914 },
+    "lens_135": { "focal_mm": 135 }
+  }
+}
