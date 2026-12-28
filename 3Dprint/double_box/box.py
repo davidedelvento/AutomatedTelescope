@@ -19,11 +19,12 @@ pi_screw_d = 2.7                    # M2.5 clearance hole
 perf_standoff_h = 0.0               # 0 = use existing hex standoffs on perfboard
 perf_screw_d = 2.2                  # M2 clearance hole
 
-# --- RJ12 Front Wall & Socket Specs ---
-rj_w = 8.5                          # RJ12 width (X)
+# --- RJ12 Front Wall & Mid-Wall Retaining Groove Specs ---
+rj_w = 13.5                         # RJ12 width (X) - updated to 13.5 mm
 rj_h = 15.8                         # RJ12 height (Z, vertical)
 rj_cl = 0.3                         # Fit clearance per side
 rj_notch_depth = 1.6                # Retaining notch depth into thickened wall
+rj_groove_thick = 2.2               # Thickness (along Y) of the jack flange/lip that sits in the groove
 rj_wall_t = 5.0                     # Thickened front wall around RJ12 sockets
 rj_wall_center_dist = 9.0           # Perfboard front edge to wall centerline
 rj_edge_offset = 2.0                # Distance from outer perfboard edge (+X) to nearest RJ12
@@ -68,26 +69,28 @@ part = floor + Pos(0, 0, bottom_tick) * walls
 floor_edges = part.edges().filter_by(lambda e: abs(e.center().Z - bottom_tick) < 1e-4)
 part = fillet(floor_edges, radius=1.0)
 
-# 6. Cut RJ12 stepped retention sockets in the thickened front wall
+# 6. Cut RJ12 Enclosed Retaining Grooves in the Thickened Front Wall
+# Wall spans Y = -extra_t (inner face) to Y = +wall_t (outer face); center is at Y = (wall_t - extra_t) / 2
 perf_x_right = board_cl + perf_w
 rj1_x_center = perf_x_right - rj_edge_offset - rj_w / 2
 rj2_x_center = rj1_x_center - rj_w - rj_spacing
 rj_z_center = rj_z_bottom + rj_h / 2
+rj_wall_y_mid = (wall_t - extra_t) / 2
 
 for rx in (rj1_x_center, rj2_x_center):
     # Main through-hole for jack body
-    through_cut = Pos(rx, 0, rj_z_center) * Box(
+    through_cut = Pos(rx, rj_wall_y_mid, rj_z_center) * Box(
         rj_w + 2 * rj_cl, rj_wall_t + 4.0, rj_h + 2 * rj_cl,
         align=(Align.CENTER, Align.CENTER, Align.CENTER)
     )
-    # Stepped inner pocket (1.6 mm deep from inner face at Y = -extra_t)
+    # Enclosed mid-wall groove (1.6 mm deep around perimeter) resisting BOTH push & pull
     flange_w = rj_w + 2 * rj_notch_depth + 2 * rj_cl
     flange_h = rj_h + 2 * rj_notch_depth + 2 * rj_cl
-    pocket_cut = Pos(rx, -extra_t, rj_z_center) * Box(
-        flange_w, rj_notch_depth + 0.5, flange_h,
-        align=(Align.CENTER, Align.MIN, Align.CENTER)
+    groove_cut = Pos(rx, rj_wall_y_mid, rj_z_center) * Box(
+        flange_w, rj_groove_thick, flange_h,
+        align=(Align.CENTER, Align.CENTER, Align.CENTER)
     )
-    part = part - through_cut - pocket_cut
+    part = part - through_cut - groove_cut
 
 # 7. Perfboard M2 Mounting Holes (existing hex standoffs sit directly on floor)
 perf_x0 = board_cl
@@ -128,44 +131,46 @@ for x, y in pi_holes:
     )
     part = part + boss - hole
 
-# 9. Raspberry Pi 5 Port Cutouts
+# 9. Raspberry Pi 5 Port Cutouts (180-degree rotated orientation)
 port_cl = 0.6
 
-# 9a. Outer Left Wall (-X): USB-C Power, 2x micro-HDMI, Power Button
+# 9a. Outer Left Wall (-X): USB-C Power + 2x micro-HDMI (no round button hole here)
 pi_y_front = pi_y0 + piboard_h
 left_wall_x = -piboard_foot_w - wall_t / 2
 
+# USB-C Power (11.2 mm from front edge)
 part -= Pos(left_wall_x, pi_y_front - 11.2, pi_z_top + 1.6) * Box(
     wall_t + 4, 9.0 + 2 * port_cl, 3.2 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
 )
+# micro-HDMI 0 (25.8 mm from front edge)
 part -= Pos(left_wall_x, pi_y_front - 25.8, pi_z_top + 1.5) * Box(
     wall_t + 4, 6.5 + 2 * port_cl, 3.0 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
 )
+# micro-HDMI 1 (39.2 mm from front edge)
 part -= Pos(left_wall_x, pi_y_front - 39.2, pi_z_top + 1.5) * Box(
     wall_t + 4, 6.5 + 2 * port_cl, 3.0 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
 )
-part -= Pos(left_wall_x, pi_y_front - 18.4, pi_z_top + 1.6) * Cylinder(
-    radius=1.8, height=wall_t + 4, rotation=(0, 90, 0), align=(Align.CENTER, Align.CENTER, Align.CENTER)
-)
 
-# 9b. Back Wall (-Y): Ethernet + 2x Dual USB-A
+# 9b. Back Wall (-Y): Ethernet on RIGHT (+X side of Pi), Dual USB 3.0 center, Dual USB 2.0 LEFT
 back_wall_y = -piboard_foot_h - wall_t / 2
-pi_x_right = pi_x0 + piboard_w
 
-part -= Pos(pi_x_right - 10.2, back_wall_y, pi_z_top + 6.75) * Box(
+# Ethernet (10.2 mm from right edge of Pi = pi_x0 + 10.2)
+part -= Pos(pi_x0 + 10.2, back_wall_y, pi_z_top + 6.75) * Box(
     16.0 + 2 * port_cl, wall_t + 4, 13.5 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
 )
-part -= Pos(pi_x_right - 29.1, back_wall_y, pi_z_top + 8.0) * Box(
+# Dual USB 3.0 (29.1 mm from right edge of Pi = pi_x0 + 29.1)
+part -= Pos(pi_x0 + 29.1, back_wall_y, pi_z_top + 8.0) * Box(
     14.5 + 2 * port_cl, wall_t + 4, 16.0 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
 )
-part -= Pos(pi_x_right - 47.0, back_wall_y, pi_z_top + 8.0) * Box(
+# Dual USB 2.0 (47.0 mm from right edge of Pi = pi_x0 + 47.0)
+part -= Pos(pi_x0 + 47.0, back_wall_y, pi_z_top + 8.0) * Box(
     14.5 + 2 * port_cl, wall_t + 4, 16.0 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
 )
 
-# 9c. Front Wall (Y = 0): microSD Card Slot
+# 9c. Front Wall (Y = 0): Large access opening for microSD card AND power/reset button
 front_wall_y = wall_t / 2
-part -= Pos(pi_x0 + 28.0, front_wall_y, pi_z_top - pcb_t - 1.2) * Box(
-    14.0, wall_t + 4, 4.0, align=(Align.CENTER, Align.CENTER, Align.CENTER)
+part -= Pos(pi_x0 + 24.0, front_wall_y, pi_z_top - 1.0) * Box(
+    38.0, wall_t + 4, 12.0, align=(Align.CENTER, Align.CENTER, Align.CENTER)
 )
 
 if __name__ == "__main__":
