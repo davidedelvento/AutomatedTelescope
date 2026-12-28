@@ -1,4 +1,5 @@
 from build123d import *
+import math
 import argparse
 
 # --- Board & Enclosure Dimensions ---
@@ -11,13 +12,18 @@ board_cl = 5                        # Clearance between Pi 5 and perfboard at X=
 inner_box_h = 35                    # Inner wall height above floor
 pcb_t = 1.6                         # Standard PCB thickness
 
-# --- Standoff Heights ---
-pi_standoff_h = 12.0                # Tall Pi 5 standoffs (+4 mm -> 12.0 mm)
-pi_standoff_od = 6.0
-pi_screw_d = 2.7                    # M2.5 clearance hole
+# --- Standoff & Fastener Hardware Specs ---
+pi_standoff_h = 12.0                # Tall Pi 5 standoffs
+pi_standoff_od = 6.5                # Outer diameter (thickened slightly for 2.85 mm bore)
+pi_screw_d = 2.85                   # M2.5 clearance hole (2.8 - 2.9 mm)
+pi_nut_flats = 5.0                  # M2.5 hex nut width across flats
+pi_nut_cl = 0.2                     # Across-flats printing clearance
+pi_nut_depth = 1.9 + 0.15           # 1.9 mm nut thickness + 0.15 mm depth clearance = 2.05 mm
 
 perf_standoff_h = 0.0               # 0 = use existing hex standoffs on perfboard
 perf_screw_d = 2.2                  # M2 clearance hole
+perf_cbore_d = 4.0                  # Cylindrical counterbore diameter
+perf_cbore_depth = 2.0              # Cylindrical counterbore depth from Z = 0
 
 # --- RJ12 Front Wall & Top-Entry Retaining Slot Specs ---
 rj_w = 13.5                         # RJ12 body width (X)
@@ -101,7 +107,7 @@ part -= Pos(cut_x_left, perf_top_wall_y, cut_z_bottom) * Box(
     align=(Align.MIN, Align.CENTER, Align.MIN)
 )
 
-# 8. Perfboard M2 Mounting Holes (existing hex standoffs sit directly on floor)
+# 8. Perfboard M2 Mounting Holes + 4.0 x 2.0 mm Cylindrical Counterbores
 perf_x0 = board_cl
 perf_y0 = -perf_front_gap - perf_h
 px_off = (perf_w - 46.6) / 2
@@ -117,9 +123,12 @@ for x, y in perf_holes:
     hole = Pos(x, y, 0) * Cylinder(
         radius=perf_screw_d / 2, height=bottom_tick + 1.0, align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
-    part = part - hole
+    cbore = Pos(x, y, 0) * Cylinder(
+        radius=perf_cbore_d / 2, height=perf_cbore_depth, align=(Align.CENTER, Align.CENTER, Align.MIN)
+    )
+    part = part - hole - cbore
 
-# 9. Raspberry Pi 5 Standoffs (Rotated 180 degrees)
+# 9. Raspberry Pi 5 Standoffs + Bottom Hex Nut Pockets (Rotated 180 degrees)
 pi_x0 = -piboard_foot_w + wall_cl
 pi_y0 = -wall_cl - piboard_h
 pi_z_top = bottom_tick + pi_standoff_h + pcb_t
@@ -131,6 +140,10 @@ pi_holes = [
     (pi_x0 + 52.5, pi_y0 + 81.5),
 ]
 
+nut_circumradius = (pi_nut_flats + pi_nut_cl) / math.sqrt(3)
+hex_sk = RegularPolygon(radius=nut_circumradius, side_count=6)
+hex_pocket_solid = extrude(hex_sk, pi_nut_depth)
+
 for x, y in pi_holes:
     boss = Pos(x, y, bottom_tick) * Cylinder(
         radius=pi_standoff_od / 2, height=pi_standoff_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
@@ -138,7 +151,8 @@ for x, y in pi_holes:
     hole = Pos(x, y, 0) * Cylinder(
         radius=pi_screw_d / 2, height=bottom_tick + pi_standoff_h + 1.0, align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
-    part = part + boss - hole
+    nut_pocket = Pos(x, y, 0) * hex_pocket_solid
+    part = part + boss - hole - nut_pocket
 
 # 10. Raspberry Pi 5 Port Cutouts (180-degree rotated orientation)
 port_cl = 0.6
