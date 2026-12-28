@@ -42,6 +42,8 @@ Work in progress.
 - Done: circuit, perfboard/PCB, bench tests,
   Pico firmware v0.1 (not fully validated yet on the mount), Pi setup notes,
   design of the 3D-printed bracket.
+- Done (checked with fake tools, not yet on the telescopes): Pi-side tools for capture, plate solving with an
+  uncertain field of view, and Pi health monitoring (`pi/`), with tests (`tests/`).
 - Planned: host-side calibration (speeds, fast-slew gap, channel mapping) and
   the plate-solve control loop; possibly an INDI/Ekos driver;
   perfboard enclosure; remote focuser. See the roadmap in
@@ -85,6 +87,8 @@ mount during first runs, and keep the firmware's `max_ms` limit low.
 | [docs/handoff/](docs/handoff/) | Design decisions and roadmap, written as a briefing for continuing the work in a new session |
 | [pico/](pico/) | Pico firmware (MicroPython) with its host tool, and bench tests for the circuit |
 | [pi/](pi/) | Raspberry Pi setup and verification (camera, plate solver, Pico) |
+| [tests/](tests/README.md) | Tests that need no hardware: firmware logic on a fake chip, and the Pi tools against fake `astap_cli`/`gphoto2` |
+| [docs/STATUS.md](docs/STATUS.md) | What is verified, decisions taken, what is designed but not built, open questions |
 | [3Dprint/](3Dprint/) | Parametric bracket that mounts the Pi/Pico enclosure on the 492 drive box |
 
 
