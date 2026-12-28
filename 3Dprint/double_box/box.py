@@ -39,6 +39,15 @@ part += Pos(perf_foot_w + wall_t, -perf_foot_h, 0) * Box(perf_foot_w, wall_t, bo
 # Top wall, Pi Board size
 part += Pos(0, -piboard_foot_h, 0) * Box(piboard_foot_w + wall_t, wall_t, box_h, align=(Align.MAX, Align.MAX, Align.MIN))
 
+# All inside corners (both floor-to-wall seams and vertical inside wall corners)
+inside_edges = part.edges().filter_by(Convexity.CONCAVE)
+
+# Only vertical outside corners (excludes top rim and bottom base edges)
+outside_vertical_edges = part.edges().filter_by(Axis.Z).filter_by(Convexity.CONVEX)
+
+# Apply fillets (keep radii smaller than wall_t = 3)
+part = fillet(inside_edges, radius=1.0)
+part = fillet(outside_vertical_edges, radius=2.0)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
