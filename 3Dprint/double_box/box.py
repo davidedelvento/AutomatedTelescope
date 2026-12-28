@@ -19,17 +19,17 @@ pi_screw_d = 2.7                    # M2.5 clearance hole
 perf_standoff_h = 0.0               # 0 = use existing hex standoffs on perfboard
 perf_screw_d = 2.2                  # M2 clearance hole
 
-# --- RJ12 Front Wall & Mid-Wall Retaining Groove Specs ---
-rj_w = 13.5                         # RJ12 width (X) - updated to 13.5 mm
-rj_h = 15.8                         # RJ12 height (Z, vertical)
+# --- RJ12 Front Wall & Top-Entry Retaining Slot Specs ---
+rj_w = 13.5                         # RJ12 body width (X)
+rj_h = 15.8                         # RJ12 body height (Z, vertical)
 rj_cl = 0.3                         # Fit clearance per side
-rj_notch_depth = 1.6                # Retaining notch depth into thickened wall
-rj_groove_thick = 2.2               # Thickness (along Y) of the jack flange/lip that sits in the groove
+rj_notch_depth = 1.6                # Left/right retaining notch depth into wall
+rj_groove_thick = 2.2               # Slot thickness along Y (leaves solid front AND back retaining lips)
 rj_wall_t = 5.0                     # Thickened front wall around RJ12 sockets
 rj_wall_center_dist = 9.0           # Perfboard front edge to wall centerline
-rj_edge_offset = 2.0                # Distance from outer perfboard edge (+X) to nearest RJ12
-rj_spacing = 4.0                    # Edge-to-edge gap between the two RJ12 jacks
-rj_z_bottom = bottom_tick + 6.0     # Height of RJ12 bottom above floor
+rj_edge_offset = 2.0                # Distance from outer perfboard edge (+X) to nearest RJ12 body
+rj_spacing = 4.0                    # Edge-to-edge distance between the two RJ12 bodies
+rj_z_bottom = bottom_tick + 12.0    # Bottom of RJ12 at 12.0 mm above the INNER floor
 
 # --- Derived Footprint Dimensions ---
 perf_front_gap = rj_wall_center_dist - wall_t / 2   # 7.5 mm inner gap in front of perfboard
@@ -69,28 +69,29 @@ part = floor + Pos(0, 0, bottom_tick) * walls
 floor_edges = part.edges().filter_by(lambda e: abs(e.center().Z - bottom_tick) < 1e-4)
 part = fillet(floor_edges, radius=1.0)
 
-# 6. Cut RJ12 Enclosed Retaining Grooves in the Thickened Front Wall
-# Wall spans Y = -extra_t (inner face) to Y = +wall_t (outer face); center is at Y = (wall_t - extra_t) / 2
+# 6. Cut RJ12 Sockets: Window Through Wall + Enclosed Top-Entry Retaining Slot
+# Thickened wall spans Y = -extra_t (inner face) to Y = +wall_t (outer face)
+# Wall centerline is at Y = (wall_t - extra_t) / 2
 perf_x_right = board_cl + perf_w
 rj1_x_center = perf_x_right - rj_edge_offset - rj_w / 2
 rj2_x_center = rj1_x_center - rj_w - rj_spacing
-rj_z_center = rj_z_bottom + rj_h / 2
 rj_wall_y_mid = (wall_t - extra_t) / 2
 
 for rx in (rj1_x_center, rj2_x_center):
-    # Main through-hole for jack body
-    through_cut = Pos(rx, rj_wall_y_mid, rj_z_center) * Box(
+    # 6a. Window completely through the wall for the RJ12 body (13.5 x 15.8 mm + clearance)
+    through_cut = Pos(rx, rj_wall_y_mid, rj_z_bottom) * Box(
         rj_w + 2 * rj_cl, rj_wall_t + 4.0, rj_h + 2 * rj_cl,
-        align=(Align.CENTER, Align.CENTER, Align.CENTER)
+        align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
-    # Enclosed mid-wall groove (1.6 mm deep around perimeter) resisting BOTH push & pull
-    flange_w = rj_w + 2 * rj_notch_depth + 2 * rj_cl
-    flange_h = rj_h + 2 * rj_notch_depth + 2 * rj_cl
-    groove_cut = Pos(rx, rj_wall_y_mid, rj_z_center) * Box(
-        flange_w, rj_groove_thick, flange_h,
-        align=(Align.CENTER, Align.CENTER, Align.CENTER)
+    # 6b. Top-entry T-slot groove centered inside the 5.0 mm wall (1.6 mm deep on left/right sides)
+    # Leaves BOTH an inner lip and an outer lip intact, open ONLY at the top rim (Z = box_h)
+    slot_w = rj_w + 2 * (rj_notch_depth + rj_cl)
+    slot_h = box_h - rj_z_bottom + 1.0
+    slot_cut = Pos(rx, rj_wall_y_mid, rj_z_bottom) * Box(
+        slot_w, rj_groove_thick, slot_h,
+        align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
-    part = part - through_cut - groove_cut
+    part = part - through_cut - slot_cut
 
 # 7. Perfboard M2 Mounting Holes (existing hex standoffs sit directly on floor)
 perf_x0 = board_cl
@@ -134,7 +135,7 @@ for x, y in pi_holes:
 # 9. Raspberry Pi 5 Port Cutouts (180-degree rotated orientation)
 port_cl = 0.6
 
-# 9a. Outer Left Wall (-X): USB-C Power + 2x micro-HDMI (no round button hole here)
+# 9a. Outer Left Wall (-X): USB-C Power + 2x micro-HDMI
 pi_y_front = pi_y0 + piboard_h
 left_wall_x = -piboard_foot_w - wall_t / 2
 
