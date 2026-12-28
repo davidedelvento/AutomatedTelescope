@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+import sys, math, struct
+a = sys.argv[1:]
+def val(flag, default=None):
+    return a[a.index(flag) + 1] if flag in a else default
+img, fov, base = val("-f"), float(val("-fov", 0)), val("-o")
+W, H = 6000, 4000
+true_scale = 2.0                                   # arcsec/px
+true_h = true_scale * H / 3600
+ok = fov == 0 or abs(fov / true_h - 1) <= 0.25
+if ok:
+    open(base + ".ini", "w").write(
+        "PLTSOLVD=T\r\nCRPIX1=3000\r\nCRPIX2=2000\r\nCRVAL1=83.8221\r\nCRVAL2=-5.3911\r\n"
+        "CDELT1=%.10f\r\nCDELT2=%.10f\r\nCROTA2=12.5\r\nCD1_1=%.10f\r\nCD1_2=0.0\r\nCD2_1=0.0\r\nCD2_2=%.10f\r\n"
+        % (-true_scale/3600, true_scale/3600, -true_scale/3600, true_scale/3600))
+    sys.exit(0)
+open(base + ".ini", "w").write("PLTSOLVD=F\r\nCMDLINE=x\r\n")
+sys.exit(1)

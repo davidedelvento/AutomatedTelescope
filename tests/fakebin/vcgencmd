@@ -1,0 +1,2 @@
+#!/bin/sh
+case "$1" in measure_temp) echo "temp=44.5'C";; get_throttled) echo "throttled=0x50005";; esac
