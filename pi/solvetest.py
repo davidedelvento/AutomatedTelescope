@@ -247,7 +247,7 @@ def main():
         return {"info": cmd_info, "camera-info": cmd_camera_info, "sysmon": cmd_sysmon,
                 "solve": cmd_solve, "shoot": cmd_shoot, "fovtest": cmd_fovtest,
                 "speedtest": cmd_speedtest}[a.cmd](cfg, a)
-    except (camera.CameraError, KeyError, ValueError) as e:
+    except (camera.CameraError, KeyError, ValueError, OSError) as e:
         print("error: %s" % e)
         return 2
 
