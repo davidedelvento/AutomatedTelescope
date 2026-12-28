@@ -34,10 +34,10 @@ part += Pos(-piboard_foot_w, 0, 0) * Box(wall_t, piboard_foot_h, box_h, align=(A
 part += Pos(perf_foot_w, 0, 0) * Box(piboard_foot_w + perf_foot_w, wall_t, box_h, align=(Align.MAX, Align.MAX, Align.MIN))
 
 # Top wall, perfboard size
-part += Pos(perf_foot_w, -perf_foot_h, 0) * Box(perf_foot_w, wall_t, box_h, align=(Align.MAX, Align.MAX, Align.MIN))
+part += Pos(perf_foot_w + wall_t, -perf_foot_h, 0) * Box(perf_foot_w, wall_t, box_h, align=(Align.MAX, Align.MAX, Align.MIN))
 
 # Top wall, Pi Board size
-part += Pos(0, -piboard_foot_h, 0) * Box(piboard_foot_w, wall_t, box_h, align=(Align.MAX, Align.MAX, Align.MIN))
+part += Pos(0, -piboard_foot_h, 0) * Box(piboard_foot_w + wall_t, wall_t, box_h, align=(Align.MAX, Align.MAX, Align.MIN))
 
 
 if __name__ == "__main__":
