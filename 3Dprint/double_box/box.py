@@ -90,15 +90,15 @@ for rx in (rj1_x_center, rj2_x_center):
     )
     part = part - through_cut - slot_cut
 
-# 7. 20x20 mm Cutout on Top-Right Wall of Perfboard Side (15 mm from inner floor, 5 mm from right side)
+# 7. 20x20 mm Cutout on Top Wall of Perfboard Side (15 mm from inner floor, 5 mm from X = 0 side toward Pico)
 cut_w, cut_h = 20.0, 20.0
-cut_x_right = perf_foot_w - 5.0
+cut_x_left = 5.0
 cut_z_bottom = bottom_tick + 15.0
 perf_top_wall_y = -perf_foot_h - wall_t / 2
 
-part -= Pos(cut_x_right, perf_top_wall_y, cut_z_bottom) * Box(
+part -= Pos(cut_x_left, perf_top_wall_y, cut_z_bottom) * Box(
     cut_w, wall_t + 4.0, cut_h,
-    align=(Align.MAX, Align.CENTER, Align.MIN)
+    align=(Align.MIN, Align.CENTER, Align.MIN)
 )
 
 # 8. Perfboard M2 Mounting Holes (existing hex standoffs sit directly on floor)
