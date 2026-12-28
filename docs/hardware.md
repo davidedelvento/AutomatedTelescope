@@ -11,18 +11,24 @@ Diagrams: [single channel](../pico/test_pico/1_first_test_optocoupler_breadboard
 - 1 Raspberry Pi Pico 2 (RP2350)
 - 4 × 2N2222A
 - 4 × optocoupler, Lite-On LTV-816 rank C (CTR 200 to 400%); the HCPL-817 / PC817 family is pin-compatible
-- 4 × R1 1 kΩ, 4 × R2 10 kΩ, 4 × R3 330 Ω
+- 4 × R1 1 kΩ, 4 × R2 5.1 kΩ, 4 × R3 330 Ω  (a more common 4.7 instead of 5.1 kΩ would work just fine)
 - RJ-12 cable, and an RJ-12 splitter (it must pass all six pins) to keep the hand controller connected
 
 Most of these are available at [Sparkfun](https://www.sparkfun.com/)
 
 ## Circuit (per channel)
 
-- Pico GPIO, through R1 (1 kΩ), to the transistor base. R2 (10 kΩ) from base to emitter. Emitter to Pico GND.
+- Pico GPIO, through R1 (1 kΩ), to the transistor base. R2 (5.1 kΩ) from base to emitter. Emitter to Pico GND.
 - Transistor collector to the optocoupler LED cathode (pin 2).
 - Pico VBUS (5 V) through R3 (330 Ω) to the LED anode (pin 1). The LED gets about 11 mA.
 - Optocoupler collector (pin 4) to the channel's direction pin on the jack. The emitters (pin 3) of all four go to the jack's common pin.
 - The mount side shares no ground or supply with the Pico side; keep a physical gap on a perfboard.
+- **R2 must be 8.2 kΩ or lower.** The RP2350 has an input-mode leakage erratum (E9): a pin that was driven high and
+  then released can be held near 2 V instead of falling to 0 V when the pull-down is too weak. Raspberry Pi's
+  workaround is an external pull-down of 8.2 kΩ or less. With a weaker R2 the transistor, and therefore the
+  mount's button, could stay on after a watchdog reset, which is exactly the case the Pico is there to cover.
+  The first version used 10 kΩ; 5.1 kΩ passed the [bench tests](../pico/test_pico/README.md) on the author's board
+  (whether a given board is affected depends on the chip stepping, which was not checked).
 - Default GPIOs are GP2 to GP5. Which channel goes to which jack pin is found by trial and set in the firmware config.
 
 ### Why the transistor stage
