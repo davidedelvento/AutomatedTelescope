@@ -12,7 +12,7 @@ inner_box_h = 35                    # Inner wall height above floor
 pcb_t = 1.6                         # Standard PCB thickness
 
 # --- Standoff Heights ---
-pi_standoff_h = 8.0                 # Tall Pi 5 standoffs (adjustable)
+pi_standoff_h = 12.0                # Tall Pi 5 standoffs (+4 mm -> 12.0 mm)
 pi_standoff_od = 6.0
 pi_screw_d = 2.7                    # M2.5 clearance hole
 
@@ -70,8 +70,6 @@ floor_edges = part.edges().filter_by(lambda e: abs(e.center().Z - bottom_tick) <
 part = fillet(floor_edges, radius=1.0)
 
 # 6. Cut RJ12 Sockets: Window Through Wall + Enclosed Top-Entry Retaining Slot
-# Thickened wall spans Y = -extra_t (inner face) to Y = +wall_t (outer face)
-# Wall centerline is at Y = (wall_t - extra_t) / 2
 perf_x_right = board_cl + perf_w
 rj1_x_center = perf_x_right - rj_edge_offset - rj_w / 2
 rj2_x_center = rj1_x_center - rj_w - rj_spacing
@@ -84,7 +82,6 @@ for rx in (rj1_x_center, rj2_x_center):
         align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
     # 6b. Top-entry T-slot groove centered inside the 5.0 mm wall (1.6 mm deep on left/right sides)
-    # Leaves BOTH an inner lip and an outer lip intact, open ONLY at the top rim (Z = box_h)
     slot_w = rj_w + 2 * (rj_notch_depth + rj_cl)
     slot_h = box_h - rj_z_bottom + 1.0
     slot_cut = Pos(rx, rj_wall_y_mid, rj_z_bottom) * Box(
@@ -93,7 +90,18 @@ for rx in (rj1_x_center, rj2_x_center):
     )
     part = part - through_cut - slot_cut
 
-# 7. Perfboard M2 Mounting Holes (existing hex standoffs sit directly on floor)
+# 7. 20x20 mm Cutout on Top-Right Wall of Perfboard Side (15 mm from inner floor, 5 mm from right side)
+cut_w, cut_h = 20.0, 20.0
+cut_x_right = perf_foot_w - 5.0
+cut_z_bottom = bottom_tick + 15.0
+perf_top_wall_y = -perf_foot_h - wall_t / 2
+
+part -= Pos(cut_x_right, perf_top_wall_y, cut_z_bottom) * Box(
+    cut_w, wall_t + 4.0, cut_h,
+    align=(Align.MAX, Align.CENTER, Align.MIN)
+)
+
+# 8. Perfboard M2 Mounting Holes (existing hex standoffs sit directly on floor)
 perf_x0 = board_cl
 perf_y0 = -perf_front_gap - perf_h
 px_off = (perf_w - 46.6) / 2
@@ -111,7 +119,7 @@ for x, y in perf_holes:
     )
     part = part - hole
 
-# 8. Raspberry Pi 5 Standoffs (Rotated 180 degrees)
+# 9. Raspberry Pi 5 Standoffs (Rotated 180 degrees)
 pi_x0 = -piboard_foot_w + wall_cl
 pi_y0 = -wall_cl - piboard_h
 pi_z_top = bottom_tick + pi_standoff_h + pcb_t
@@ -132,10 +140,10 @@ for x, y in pi_holes:
     )
     part = part + boss - hole
 
-# 9. Raspberry Pi 5 Port Cutouts (180-degree rotated orientation)
+# 10. Raspberry Pi 5 Port Cutouts (180-degree rotated orientation)
 port_cl = 0.6
 
-# 9a. Outer Left Wall (-X): USB-C Power + 2x micro-HDMI
+# 10a. Outer Left Wall (-X): USB-C Power + 2x micro-HDMI
 pi_y_front = pi_y0 + piboard_h
 left_wall_x = -piboard_foot_w - wall_t / 2
 
@@ -152,7 +160,7 @@ part -= Pos(left_wall_x, pi_y_front - 39.2, pi_z_top + 1.5) * Box(
     wall_t + 4, 6.5 + 2 * port_cl, 3.0 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
 )
 
-# 9b. Back Wall (-Y): Ethernet on RIGHT (+X side of Pi), Dual USB 3.0 center, Dual USB 2.0 LEFT
+# 10b. Back Wall (-Y): Ethernet on RIGHT (+X side of Pi), Dual USB 3.0 center, Dual USB 2.0 LEFT
 back_wall_y = -piboard_foot_h - wall_t / 2
 
 # Ethernet (10.2 mm from right edge of Pi = pi_x0 + 10.2)
@@ -168,7 +176,7 @@ part -= Pos(pi_x0 + 47.0, back_wall_y, pi_z_top + 8.0) * Box(
     14.5 + 2 * port_cl, wall_t + 4, 16.0 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
 )
 
-# 9c. Front Wall (Y = 0): Large access opening for microSD card AND power/reset button
+# 10c. Front Wall (Y = 0): Large access opening for microSD card AND power/reset button
 front_wall_y = wall_t / 2
 part -= Pos(pi_x0 + 24.0, front_wall_y, pi_z_top - 1.0) * Box(
     38.0, wall_t + 4, 12.0, align=(Align.CENTER, Align.CENTER, Align.CENTER)
