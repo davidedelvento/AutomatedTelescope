@@ -34,7 +34,7 @@ rj_groove_thick = 2.2               # Slot thickness along Y (leaves solid front
 rj_wall_t = 5.0                     # Thickened front wall around RJ12 sockets
 rj_wall_center_dist = 9.0           # Perfboard front edge to wall centerline
 rj_edge_offset = 2.0                # Distance from outer perfboard edge (+X) to nearest RJ12 body
-rj_spacing = 4.0                    # Edge-to-edge distance between the two RJ12 bodies
+rj_spacing = 4.5                    # Edge-to-edge distance between the two RJ12 bodies
 rj_z_bottom = bottom_tick + 12.0    # Bottom of RJ12 at 12.0 mm above the INNER floor
 
 # --- Derived Footprint Dimensions ---
