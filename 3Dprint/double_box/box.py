@@ -194,10 +194,10 @@ part += Pos(-piboard_foot_w, recess_y_mid, bottom_tick) * Box(
     thin_inner_x + piboard_foot_w, plug_recess_w + 4.0, box_h - bottom_tick,
     align=(Align.MIN, Align.CENTER, Align.MIN)
 )
-part -= Pos(thin_outer_x, recess_y_mid, pi_z_top + 1.6) * Box(
+part -= round_bottom(Pos(thin_outer_x, recess_y_mid, pi_z_top + 1.6) * Box(
     wall_t + 4, plug_recess_w, plug_recess_h,
     align=(Align.MAX, Align.CENTER, Align.CENTER)
-)
+), Axis.X, 1.0)
 
 # USB-C Power (11.2 mm from front edge)
 part -= round_bottom(Pos(left_wall_x, pi_y_front - 11.2, pi_z_top + 1.6) * Box(
