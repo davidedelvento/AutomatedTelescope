@@ -192,8 +192,9 @@ part -= Pos(pi_x0 + 47.0, back_wall_y, pi_z_top + 8.0) * Box(
 
 # 10c. Front Wall (Y = 0): Large access opening for microSD card AND power/reset button
 front_wall_y = wall_t / 2
-part -= Pos(pi_x0 + 24.0, front_wall_y, pi_z_top - 1.0) * Box(
-    38.0, wall_t + 4, 12.0, align=(Align.CENTER, Align.CENTER, Align.CENTER)
+uSD_cut_w = 30
+part -= Pos(pi_x0 + 28.0, front_wall_y, pi_z_top - 1.0) * Box(
+    uSD_cut_w, wall_t + 4, 12.0, align=(Align.CENTER, Align.CENTER, Align.CENTER)
 )
 
 if __name__ == "__main__":
