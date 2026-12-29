@@ -39,6 +39,8 @@ rj_edge_offset = 1.95               # Distance from outer perfboard edge (+X) to
 rj_spacing = 4.6                    # Edge-to-edge distance between the two RJ12 bodies
 rj_z_bottom = bottom_tick + 12.0    # Bottom of RJ12 at 12.0 mm above the INNER floor
 
+rj_ramp_len = 10.0                  # Length of the ramp from regular to thickened front wall
+
 # --- Derived Footprint Dimensions ---
 perf_front_gap = rj_wall_center_dist - wall_t / 2   # 7.5 mm inner gap in front of perfboard
 perf_foot_w = board_cl + perf_w + wall_cl + perf_left_extra
@@ -54,7 +56,11 @@ extra_t = rj_wall_t - wall_t
 inner_sk = (
     Rectangle(perf_foot_w, perf_foot_h, align=(Align.MIN, Align.MAX))
     + Pos(-piboard_foot_w, 0) * Rectangle(piboard_foot_w, piboard_foot_h, align=(Align.MIN, Align.MAX))
-    - Pos(board_cl - 2.0, 0) * Rectangle(perf_foot_w - (board_cl - 2.0), extra_t, align=(Align.MIN, Align.MAX))
+    - Polygon(
+        (board_cl - 2.0, 0), (board_cl - 2.0 + rj_ramp_len, -extra_t),
+        (perf_foot_w, -extra_t), (perf_foot_w, 0),
+        align=None,
+    )
 )
 
 # 2. Outer footprint offset by wall_t from the base L-shape
@@ -83,9 +89,9 @@ rj1_x_center = perf_x_right - rj_edge_offset - rj_w / 2
 rj2_x_center = rj1_x_center - rj_w - rj_spacing
 rj_wall_y_mid = (wall_t + rj_bulge - extra_t) / 2   # groove centerline, Y = 0.5 as before
 
-# 6-pre. Outer bulge on the divider, from the bottom of the openings to the top
-part += Pos((rj1_x_center + rj2_x_center) / 2, wall_t, rj_z_bottom) * Box(
-    rj_spacing - 2 * rj_cl, rj_bulge, box_h - rj_z_bottom,
+# 6-pre. Outer bulge on the divider, from the bottom of the box to the top
+part += Pos((rj1_x_center + rj2_x_center) / 2, wall_t, 0) * Box(
+    rj_spacing - 2 * rj_cl, rj_bulge, box_h,
     align=(Align.CENTER, Align.MIN, Align.MIN)
 )
 
