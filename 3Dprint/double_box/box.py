@@ -265,7 +265,7 @@ def test_pieces():
 
     # Ethernet / USB-A wall, cut at the USB tops, with Ethernet opened upward as well
     top = pi_z_top - port_cl + usb_cut_h
-    net = part & region(pi_x0 - 0.5, step_x1 + 1, -piboard_foot_h - wall_t, -piboard_foot_h + 5, top)
+    net = part & region(pi_x0, pi_x0 + piboard_w, -piboard_foot_h - wall_t, -piboard_foot_h + 5, top)
     net -= Pos(pi_x0 + 10.2, back_wall_y, pi_z_top + 6.75) * Box(
         eth_cut_w, wall_t + 4, top, align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
@@ -273,6 +273,11 @@ def test_pieces():
     # One RJ12 + divider + the perfboard hole next to it, cut at the opening tops
     rj = part & region((rj1_x_center + rj2_x_center) / 2 - 4, perf_foot_w + wall_t,
                        -15, wall_t + rj_bulge, rj_z_bottom + rj_h + 2 * rj_cl)
+
+    # Both Pi standoffs at this end, on narrow floor strips, to check board-to-port alignment
+    pi_hole_y = pi_y0 + 23.5
+    for hx in (pi_x0 + 3.5, pi_x0 + 52.5):
+        net += part & region(max(hx - 4, pi_x0), min(hx + 4, pi_x0 + piboard_w), -piboard_foot_h + 4, pi_hole_y + 4.5, bottom_tick + pi_standoff_h)
 
     return {"test_usbc_hdmi": usbc, "test_eth_usb": net, "test_rj12": rj}
 
