@@ -9,7 +9,7 @@ bottom_tick = 3                     # Floor thickness
 wall_t = 3                          # Standard wall thickness
 wall_cl = 1                         # Clearance between PCB and standard walls
 board_cl = 5                        # Clearance between Pi 5 and perfboard at X=0
-inner_box_h = 35                    # Inner wall height above floor
+inner_box_h = 37                    # Inner wall height above floor
 pcb_t = 1.6                         # Standard PCB thickness
 
 # --- Standoff & Fastener Hardware Specs ---
