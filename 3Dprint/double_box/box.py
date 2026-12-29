@@ -48,10 +48,13 @@ pi_wall_gap = 0.2                   # Gap between that wall and the Pi board edg
 plug_recess_w = 42.0                # Outer recess length (Y), clears all three plugs
 plug_recess_h = 10.0                # Outer recess height (Z)
 
-# --- Thin wall and openings at Ethernet / USB-A ---
-pi_back_wall_t = 1.8                # Wall thickness at these connectors
-eth_cut_w = 17.4                    # Ethernet opening width (leaves a 3.4 mm post)
-usb_cut_w = 13.6                    # USB-A opening width (leaves a 4.3 mm post)
+# --- Openings at Ethernet / USB-A, thin wall at USB-A only ---
+pi_back_wall_t = 1.8                # Wall thickness at the USB-A connectors
+eth_cut_w = 16.4                    # Ethernet: 16.0 jack + 0.2 per side
+eth_cut_h = 14.0                    # Ethernet: 13.5 jack + clearance
+eth_drop = 1.9                      # Opening bottom below the Pi board top 
+usb_cut_w = 13.6                    # USB-A: 13.3 stack + 0.15 per side
+usb_cut_h = 15.5                    # USB-A: 14.5 stack + 0.6 below board top + 0.4 above
 net_fillet = 0.5                    # Bottom corner radius of Ethernet / USB-A openings
 
 # --- Derived Footprint Dimensions ---
@@ -223,7 +226,7 @@ part -= round_bottom(Pos(left_wall_x, pi_y_front - 39.2, pi_z_top + 1.65) * Box(
 back_wall_y = -piboard_foot_h - wall_t / 2
 
 # Shallow step on the outside face, leaving pi_back_wall_t of material
-step_x0, step_x1 = pi_x0 + 0.5, pi_x0 + 54.7
+step_x0, step_x1 = pi_x0 + 29.1 - usb_cut_w / 2 - 1.0, pi_x0 + 54.7   # USB-A only
 step_z0, step_z1 = pi_z_top - 1.6, pi_z_top + 17.6
 part -= round_bottom(Pos(step_x0, -piboard_foot_h - pi_back_wall_t, step_z0) * Box(
     step_x1 - step_x0, wall_t + 4, step_z1 - step_z0,
@@ -231,16 +234,16 @@ part -= round_bottom(Pos(step_x0, -piboard_foot_h - pi_back_wall_t, step_z0) * B
 ), Axis.Y, 1.0)
 
 # Ethernet (10.2 mm from right edge of Pi = pi_x0 + 10.2)
-part -= round_bottom(Pos(pi_x0 + 10.2, back_wall_y, pi_z_top + 6.75) * Box(
-    eth_cut_w, wall_t + 4, 13.5 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
+part -= round_bottom(Pos(pi_x0 + 10.2, back_wall_y, pi_z_top - eth_drop) * Box(
+    eth_cut_w, wall_t + 4, eth_cut_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
 ), Axis.Y, net_fillet)
 # Dual USB 3.0 (29.1 mm from right edge of Pi = pi_x0 + 29.1)
-part -= round_bottom(Pos(pi_x0 + 29.1, back_wall_y, pi_z_top + 8.0) * Box(
-    usb_cut_w, wall_t + 4, 16.0 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
+part -= round_bottom(Pos(pi_x0 + 29.1, back_wall_y, pi_z_top - port_cl) * Box(
+    usb_cut_w, wall_t + 4, usb_cut_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
 ), Axis.Y, net_fillet)
 # Dual USB 2.0 (47.0 mm from right edge of Pi = pi_x0 + 47.0)
-part -= round_bottom(Pos(pi_x0 + 47.0, back_wall_y, pi_z_top + 8.0) * Box(
-    usb_cut_w, wall_t + 4, 16.0 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
+part -= round_bottom(Pos(pi_x0 + 47.0, back_wall_y, pi_z_top - port_cl) * Box(
+    usb_cut_w, wall_t + 4, usb_cut_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
 ), Axis.Y, net_fillet)
 
 # 10c. Front Wall (Y = 0): Large access opening for microSD card AND power/reset button
@@ -261,8 +264,8 @@ def test_pieces():
                          pi_z_top + 3.8)
 
     # Ethernet / USB-A wall, cut at the USB tops, with Ethernet opened upward as well
-    top = pi_z_top + 16.6
-    net = part & region(step_x0 - 1, step_x1 + 1, -piboard_foot_h - wall_t, -piboard_foot_h + 5, top)
+    top = pi_z_top - port_cl + usb_cut_h
+    net = part & region(pi_x0 - 0.5, step_x1 + 1, -piboard_foot_h - wall_t, -piboard_foot_h + 5, top)
     net -= Pos(pi_x0 + 10.2, back_wall_y, pi_z_top + 6.75) * Box(
         eth_cut_w, wall_t + 4, top, align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
