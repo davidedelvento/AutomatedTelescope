@@ -250,17 +250,38 @@ part -= round_bottom(Pos(pi_x0 + 28.0, front_wall_y, bottom_tick) * Box(
     uSD_cut_w, wall_t + 4, uSD_cut_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
 ), Axis.Y, 3.0)
 
+def region(x0, x1, y0, y1, z1):
+    """Block from the underside of the floor up to z1, used to cut test pieces."""
+    return Pos(x0, y0, 0) * Box(x1 - x0, y1 - y0, z1, align=(Align.MIN, Align.MIN, Align.MIN))
+
+def test_pieces():
+    """Small pieces of the real model, open at the top so that parts can drop in."""
+    # USB-C / micro-HDMI wall + the Pi standoff next to USB-C, cut at the port tops
+    usbc = part & region(-piboard_foot_w - wall_t, pi_x0 + 8, pi_y_front - 46.5, wall_t,
+                         pi_z_top + 3.8)
+
+    # Ethernet / USB-A wall, cut at the USB tops, with Ethernet opened upward as well
+    top = pi_z_top + 16.6
+    net = part & region(step_x0 - 1, step_x1 + 1, -piboard_foot_h - wall_t, -piboard_foot_h + 5, top)
+    net -= Pos(pi_x0 + 10.2, back_wall_y, pi_z_top + 6.75) * Box(
+        eth_cut_w, wall_t + 4, top, align=(Align.CENTER, Align.CENTER, Align.MIN)
+    )
+
+    # One RJ12 + divider + the perfboard hole next to it, cut at the opening tops
+    rj = part & region((rj1_x_center + rj2_x_center) / 2 - 4, perf_foot_w + wall_t,
+                       -15, wall_t + rj_bulge, rj_z_bottom + rj_h + 2 * rj_cl)
+
+    return {"test_usbc_hdmi": usbc, "test_eth_usb": net, "test_rj12": rj}
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    #parser.add_argument("-t", "--test", action="store_true", help="Create small pieces for test prints, rather than production ones")
-    parser.add_argument("-f", "--force", action="store_true", help="Create small pieces for test prints, rather than production ones")
+    parser.add_argument("-t", "--test", action="store_true", help="Export small pieces for test prints instead of the box")
+    parser.add_argument("-f", "--force", action="store_true", help="Export even if the geometry check fails")
     args = parser.parse_args()
 
-    for p,n in zip([part], ["box"]):
+    pieces = test_pieces() if args.test else {"box": part}
+    for n, p in pieces.items():
         if not args.force:
             assert p.is_valid and len(p.solids()) == 1, "bad geometry for " + n
-        #if args.test:
-        #    p = p & bounding
         export_stl(p, n + ".stl")                        # could be export_step if desired
         print("size for", n, p.bounding_box().size)
-
