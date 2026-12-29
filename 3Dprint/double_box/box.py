@@ -39,6 +39,7 @@ rj_edge_offset = 1.95               # Distance from outer perfboard edge (+X) to
 rj_spacing = 4.6                    # Edge-to-edge distance between the two RJ12 bodies
 rj_z_bottom = bottom_tick + 12.0    # Bottom of RJ12 at 12.0 mm above the INNER floor
 
+rj_fillet = 0.5                     # Bottom corner radius of RJ12 openings (check in test print)
 rj_ramp_len = 10.0                  # Length of the ramp from regular to thickened front wall
 
 # --- Thin wall at USB-C / micro-HDMI ---
@@ -89,6 +90,11 @@ part = floor + Pos(0, 0, bottom_tick) * walls
 floor_edges = part.edges().filter_by(lambda e: abs(e.center().Z - bottom_tick) < 1e-4)
 part = fillet(floor_edges, radius=1.0)
 
+def round_bottom(cutter, axis, r):
+    """Fillet the two lower edges of a box cutter that run through the wall."""
+    edges = cutter.edges().filter_by(axis).group_by(Axis.Z)[0]
+    return fillet(edges, radius=r)
+
 # 6. Cut RJ12 Sockets: Window Through Wall + Enclosed Side Retaining Grooves
 perf_x_right = board_cl + perf_w
 rj1_x_center = perf_x_right - rj_edge_offset - rj_w / 2
@@ -103,10 +109,10 @@ part += Pos((rj1_x_center + rj2_x_center) / 2, wall_t, 0) * Box(
 
 for rx in (rj1_x_center, rj2_x_center):
     # 6a. Window completely through the wall for the RJ12 body (13.5 x 15.8 mm + clearance)
-    through_cut = Pos(rx, rj_wall_y_mid, rj_z_bottom) * Box(
+    through_cut = round_bottom(Pos(rx, rj_wall_y_mid, rj_z_bottom) * Box(
         rj_w + 2 * rj_cl, rj_wall_t + rj_bulge + 4.0, rj_h + 2 * rj_cl,
         align=(Align.CENTER, Align.CENTER, Align.MIN)
-    )
+    ), Axis.Y, rj_fillet)
     # 6b. Side retaining groove, same height as the window, centered at the same Y as before (1.6 mm deep on left/right sides)
     slot_w = rj_w + 2 * (rj_notch_depth + rj_cl)
     slot_h = rj_h + 2 * rj_cl
@@ -115,11 +121,6 @@ for rx in (rj1_x_center, rj2_x_center):
         align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
     part = part - through_cut - slot_cut
-
-def round_bottom(cutter, axis, r):
-    """Fillet the two lower edges of a box cutter that run through the wall."""
-    edges = cutter.edges().filter_by(axis).group_by(Axis.Z)[0]
-    return fillet(edges, radius=r)
 
 # 7. USB cable Cutout on Top Wall of Perfboard Side (15 mm from inner floor, 5 mm from Pi 5 side)
 cut_w, cut_h = 25.0, 15.0
