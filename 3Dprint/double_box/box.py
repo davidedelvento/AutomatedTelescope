@@ -116,16 +116,21 @@ for rx in (rj1_x_center, rj2_x_center):
     )
     part = part - through_cut - slot_cut
 
+def round_bottom(cutter, axis, r):
+    """Fillet the two lower edges of a box cutter that run through the wall."""
+    edges = cutter.edges().filter_by(axis).group_by(Axis.Z)[0]
+    return fillet(edges, radius=r)
+
 # 7. USB cable Cutout on Top Wall of Perfboard Side (15 mm from inner floor, 5 mm from Pi 5 side)
 cut_w, cut_h = 25.0, 15.0
 cut_x_left = 5.0 + wall_t
 cut_z_bottom = bottom_tick + 15.0
 perf_top_wall_y = -perf_foot_h - wall_t / 2
 
-part -= Pos(cut_x_left, perf_top_wall_y, cut_z_bottom) * Box(
+part -= round_bottom(Pos(cut_x_left, perf_top_wall_y, cut_z_bottom) * Box(
     cut_w, wall_t + 4.0, cut_h,
     align=(Align.MIN, Align.CENTER, Align.MIN)
-)
+), Axis.Y, 3.0)
 
 # 8. Perfboard M2 Mounting Holes + 4.0 x 2.0 mm Cylindrical Counterbores
 perf_x0 = board_cl
@@ -195,17 +200,17 @@ part -= Pos(thin_outer_x, recess_y_mid, pi_z_top + 1.6) * Box(
 )
 
 # USB-C Power (11.2 mm from front edge)
-part -= Pos(left_wall_x, pi_y_front - 11.2, pi_z_top + 1.6) * Box(
+part -= round_bottom(Pos(left_wall_x, pi_y_front - 11.2, pi_z_top + 1.6) * Box(
     wall_t + 4, 9.0 + 2 * port_cl, 3.2 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
-)
+), Axis.X, 1.0)
 # micro-HDMI 0 (25.8 mm from front edge)
-part -= Pos(left_wall_x, pi_y_front - 25.8, pi_z_top + 1.5) * Box(
-    wall_t + 4, 6.5 + 2 * port_cl, 3.0 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
-)
+part -= round_bottom(Pos(left_wall_x, pi_y_front - 25.8, pi_z_top + 1.65) * Box(
+    wall_t + 4, 6.5 + 2 * port_cl, 3.3 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
+), Axis.X, 1.0)
 # micro-HDMI 1 (39.2 mm from front edge)
-part -= Pos(left_wall_x, pi_y_front - 39.2, pi_z_top + 1.5) * Box(
-    wall_t + 4, 6.5 + 2 * port_cl, 3.0 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
-)
+part -= round_bottom(Pos(left_wall_x, pi_y_front - 39.2, pi_z_top + 1.65) * Box(
+    wall_t + 4, 6.5 + 2 * port_cl, 3.3 + 2 * port_cl, align=(Align.CENTER, Align.CENTER, Align.CENTER)
+), Axis.X, 1.0)
 
 # 10b. Back Wall (-Y): Ethernet on RIGHT (+X side of Pi), Dual USB 3.0 center, Dual USB 2.0 LEFT
 back_wall_y = -piboard_foot_h - wall_t / 2
@@ -226,9 +231,9 @@ part -= Pos(pi_x0 + 47.0, back_wall_y, pi_z_top + 8.0) * Box(
 # 10c. Front Wall (Y = 0): Large access opening for microSD card AND power/reset button
 front_wall_y = wall_t / 2
 uSD_cut_w, uSD_cut_h, = 30, 18
-part -= Pos(pi_x0 + 28.0, front_wall_y, bottom_tick) * Box(
+part -= round_bottom(Pos(pi_x0 + 28.0, front_wall_y, bottom_tick) * Box(
     uSD_cut_w, wall_t + 4, uSD_cut_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
-)
+), Axis.Y, 3.0)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
