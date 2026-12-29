@@ -96,9 +96,9 @@ for rx in (rj1_x_center, rj2_x_center):
     )
     part = part - through_cut - slot_cut
 
-# 7. 20x20 mm Cutout on Top Wall of Perfboard Side (15 mm from inner floor, 5 mm from X = 0 side toward Pico)
-cut_w, cut_h = 20.0, 20.0
-cut_x_left = 5.0
+# 7. USB cable Cutout on Top Wall of Perfboard Side (15 mm from inner floor, 5 mm from Pi 5 side)
+cut_w, cut_h = 25.0, 15.0
+cut_x_left = 5.0 + wall_t
 cut_z_bottom = bottom_tick + 15.0
 perf_top_wall_y = -perf_foot_h - wall_t / 2
 
