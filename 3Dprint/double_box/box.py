@@ -76,7 +76,7 @@ part = floor + Pos(0, 0, bottom_tick) * walls
 floor_edges = part.edges().filter_by(lambda e: abs(e.center().Z - bottom_tick) < 1e-4)
 part = fillet(floor_edges, radius=1.0)
 
-# 6. Cut RJ12 Sockets: Window Through Wall + Enclosed Top-Entry Retaining Slot
+# 6. Cut RJ12 Sockets: Window Through Wall + Enclosed Side Retaining Grooves
 perf_x_right = board_cl + perf_w
 rj1_x_center = perf_x_right - rj_edge_offset - rj_w / 2
 rj2_x_center = rj1_x_center - rj_w - rj_spacing
@@ -88,9 +88,9 @@ for rx in (rj1_x_center, rj2_x_center):
         rj_w + 2 * rj_cl, rj_wall_t + 4.0, rj_h + 2 * rj_cl,
         align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
-    # 6b. Top-entry T-slot groove centered inside the 5.0 mm wall (1.6 mm deep on left/right sides)
+    # 6b. Side retaining groove, same height as the window, centered inside the 5.0 mm wall (1.6 mm deep on left/right sides)
     slot_w = rj_w + 2 * (rj_notch_depth + rj_cl)
-    slot_h = box_h - rj_z_bottom + 1.0
+    slot_h = rj_h + 2 * rj_cl
     slot_cut = Pos(rx, rj_wall_y_mid, rj_z_bottom) * Box(
         slot_w, rj_groove_thick, slot_h,
         align=(Align.CENTER, Align.CENTER, Align.MIN)
