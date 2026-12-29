@@ -157,7 +157,7 @@ for x, y in pi_holes:
 # 10. Raspberry Pi 5 Port Cutouts (180-degree rotated orientation)
 port_cl = 0.6
 
-# 10a. Outer Left Wall (-X): USB-C Power + 2x micro-HDMI
+# 10a. Outer Right Wall (-X): USB-C Power + 2x micro-HDMI
 pi_y_front = pi_y0 + piboard_h
 left_wall_x = -piboard_foot_w - wall_t / 2
 
