@@ -32,10 +32,11 @@ rj_h = 15.8                         # RJ12 body height (Z, vertical)
 rj_cl = 0.3                         # Fit clearance per side
 rj_notch_depth = 1.6                # Left/right retaining notch depth into wall
 rj_groove_thick = 2.2               # Slot thickness along Y (leaves solid front AND back retaining lips)
-rj_wall_t = 5.0                     # Thickened front wall around RJ12 sockets
+rj_wall_t = 7.0                     # Thickened front wall around RJ12 sockets (grows inward)
+rj_bulge = 2.0                      # Extra outward thickness, only on the divider between the RJ12s
 rj_wall_center_dist = 9.0           # Perfboard front edge to wall centerline
-rj_edge_offset = 2.0                # Distance from outer perfboard edge (+X) to nearest RJ12 body
-rj_spacing = 4.5                    # Edge-to-edge distance between the two RJ12 bodies
+rj_edge_offset = 1.95               # Distance from outer perfboard edge (+X) to nearest RJ12 body
+rj_spacing = 4.6                    # Edge-to-edge distance between the two RJ12 bodies
 rj_z_bottom = bottom_tick + 12.0    # Bottom of RJ12 at 12.0 mm above the INNER floor
 
 # --- Derived Footprint Dimensions ---
@@ -80,15 +81,21 @@ part = fillet(floor_edges, radius=1.0)
 perf_x_right = board_cl + perf_w
 rj1_x_center = perf_x_right - rj_edge_offset - rj_w / 2
 rj2_x_center = rj1_x_center - rj_w - rj_spacing
-rj_wall_y_mid = (wall_t - extra_t) / 2
+rj_wall_y_mid = (wall_t + rj_bulge - extra_t) / 2   # groove centerline, Y = 0.5 as before
+
+# 6-pre. Outer bulge on the divider, from the bottom of the openings to the top
+part += Pos((rj1_x_center + rj2_x_center) / 2, wall_t, rj_z_bottom) * Box(
+    rj_spacing - 2 * rj_cl, rj_bulge, box_h - rj_z_bottom,
+    align=(Align.CENTER, Align.MIN, Align.MIN)
+)
 
 for rx in (rj1_x_center, rj2_x_center):
     # 6a. Window completely through the wall for the RJ12 body (13.5 x 15.8 mm + clearance)
     through_cut = Pos(rx, rj_wall_y_mid, rj_z_bottom) * Box(
-        rj_w + 2 * rj_cl, rj_wall_t + 4.0, rj_h + 2 * rj_cl,
+        rj_w + 2 * rj_cl, rj_wall_t + rj_bulge + 4.0, rj_h + 2 * rj_cl,
         align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
-    # 6b. Side retaining groove, same height as the window, centered inside the 5.0 mm wall (1.6 mm deep on left/right sides)
+    # 6b. Side retaining groove, same height as the window, centered at the same Y as before (1.6 mm deep on left/right sides)
     slot_w = rj_w + 2 * (rj_notch_depth + rj_cl)
     slot_h = rj_h + 2 * rj_cl
     slot_cut = Pos(rx, rj_wall_y_mid, rj_z_bottom) * Box(
