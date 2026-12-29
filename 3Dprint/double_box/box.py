@@ -9,6 +9,7 @@ bottom_tick = 3                     # Floor thickness
 wall_t = 3                          # Standard wall thickness
 wall_cl = 1                         # Clearance between PCB and standard walls
 board_cl = 5                        # Clearance between Pi 5 and perfboard at X=0
+perf_left_extra = 3.0               # clearance for vertical PCB holding the RJ12s
 inner_box_h = 37                    # Inner wall height above floor
 pcb_t = 1.6                         # Standard PCB thickness
 
@@ -39,7 +40,7 @@ rj_z_bottom = bottom_tick + 12.0    # Bottom of RJ12 at 12.0 mm above the INNER 
 
 # --- Derived Footprint Dimensions ---
 perf_front_gap = rj_wall_center_dist - wall_t / 2   # 7.5 mm inner gap in front of perfboard
-perf_foot_w = board_cl + perf_w + wall_cl
+perf_foot_w = board_cl + perf_w + wall_cl + perf_left_extra
 perf_foot_h = perf_front_gap + perf_h + wall_cl
 
 piboard_foot_w = piboard_w + wall_cl
