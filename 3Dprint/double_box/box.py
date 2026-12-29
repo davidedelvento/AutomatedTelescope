@@ -41,6 +41,12 @@ rj_z_bottom = bottom_tick + 12.0    # Bottom of RJ12 at 12.0 mm above the INNER 
 
 rj_ramp_len = 10.0                  # Length of the ramp from regular to thickened front wall
 
+# --- Thin wall at USB-C / micro-HDMI ---
+pi_wall_t = 1.0                     # Wall thickness at these connectors
+pi_wall_gap = 0.2                   # Gap between that wall and the Pi board edge
+plug_recess_w = 42.0                # Outer recess length (Y), clears all three plugs
+plug_recess_h = 10.0                # Outer recess height (Z)
+
 # --- Derived Footprint Dimensions ---
 perf_front_gap = rj_wall_center_dist - wall_t / 2   # 7.5 mm inner gap in front of perfboard
 perf_foot_w = board_cl + perf_w + wall_cl + perf_left_extra
@@ -174,6 +180,19 @@ port_cl = 0.6
 # 10a. Outer Right Wall (-X): USB-C Power + 2x micro-HDMI
 pi_y_front = pi_y0 + piboard_h
 left_wall_x = -piboard_foot_w - wall_t / 2
+
+# Local inward step, then an outer recess leaving pi_wall_t of material
+thin_inner_x = pi_x0 - pi_wall_gap
+thin_outer_x = thin_inner_x - pi_wall_t
+recess_y_mid = pi_y_front - 24.5
+part += Pos(-piboard_foot_w, recess_y_mid, bottom_tick) * Box(
+    thin_inner_x + piboard_foot_w, plug_recess_w + 4.0, box_h - bottom_tick,
+    align=(Align.MIN, Align.CENTER, Align.MIN)
+)
+part -= Pos(thin_outer_x, recess_y_mid, pi_z_top + 1.6) * Box(
+    wall_t + 4, plug_recess_w, plug_recess_h,
+    align=(Align.MAX, Align.CENTER, Align.CENTER)
+)
 
 # USB-C Power (11.2 mm from front edge)
 part -= Pos(left_wall_x, pi_y_front - 11.2, pi_z_top + 1.6) * Box(
