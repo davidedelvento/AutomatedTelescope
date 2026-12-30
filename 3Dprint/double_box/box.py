@@ -51,10 +51,11 @@ plug_recess_h = 10.0                # Outer recess height (Z)
 # --- Openings at Ethernet / USB-A, thin wall at USB-A only ---
 pi_back_wall_t = 1.8                # Wall thickness at the USB-A connectors
 eth_cut_w = 16.4                    # Ethernet: 16.0 jack + 0.2 per side
-eth_cut_h = 14.0                    # Ethernet: 13.5 jack + clearance
-eth_drop = 1.9                      # Opening bottom below the Pi board top 
+eth_cut_h = 13.5                    # Ethernet opening height
+eth_drop = 0.8                      # Ethernet opening bottom below the Pi board top
 usb_cut_w = 13.6                    # USB-A: 13.3 stack + 0.15 per side
-usb_cut_h = 15.5                    # USB-A: 14.5 stack + 0.6 below board top + 0.4 above
+usb_cut_h = 14.5                    # USB-A opening height
+usb_z_off = 0.5                     # USB-A opening bottom above the Pi board top
 net_fillet = 0.5                    # Bottom corner radius of Ethernet / USB-A openings
 
 # --- Derived Footprint Dimensions ---
@@ -238,11 +239,11 @@ part -= round_bottom(Pos(pi_x0 + 10.2, back_wall_y, pi_z_top - eth_drop) * Box(
     eth_cut_w, wall_t + 4, eth_cut_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
 ), Axis.Y, net_fillet)
 # Dual USB 3.0 (29.1 mm from right edge of Pi = pi_x0 + 29.1)
-part -= round_bottom(Pos(pi_x0 + 29.1, back_wall_y, pi_z_top - port_cl) * Box(
+part -= round_bottom(Pos(pi_x0 + 29.1, back_wall_y, pi_z_top + usb_z_off) * Box(
     usb_cut_w, wall_t + 4, usb_cut_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
 ), Axis.Y, net_fillet)
 # Dual USB 2.0 (47.0 mm from right edge of Pi = pi_x0 + 47.0)
-part -= round_bottom(Pos(pi_x0 + 47.0, back_wall_y, pi_z_top - port_cl) * Box(
+part -= round_bottom(Pos(pi_x0 + 47.0, back_wall_y, pi_z_top + usb_z_off) * Box(
     usb_cut_w, wall_t + 4, usb_cut_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
 ), Axis.Y, net_fillet)
 
@@ -261,7 +262,7 @@ def notch(x0, x1, y0, y1, z0):
 rj_top = rj_z_bottom + rj_h + 2 * rj_cl
 usbc_top = pi_z_top + 3.8
 eth_top = pi_z_top - eth_drop + eth_cut_h
-usb_top = pi_z_top - port_cl + usb_cut_h
+usb_top = pi_z_top + usb_z_off + usb_cut_h
 usd_top = bottom_tick + uSD_cut_h
 cable_top = cut_z_bottom + cut_h
 back_y0, back_y1 = -piboard_foot_h - wall_t - 1, -piboard_foot_h + 1
@@ -299,7 +300,7 @@ def test_pieces():
                          pi_z_top + 3.8)
 
     # Ethernet / USB-A wall, cut at the USB tops, with Ethernet opened upward as well
-    top = pi_z_top - port_cl + usb_cut_h
+    top = pi_z_top + usb_z_off + usb_cut_h
     net = part & region(pi_x0, pi_x0 + piboard_w, -piboard_foot_h - wall_t, -piboard_foot_h + 5, top)
     net -= Pos(pi_x0 + 10.2, back_wall_y, pi_z_top + 6.75) * Box(
         eth_cut_w, wall_t + 4, top, align=(Align.CENTER, Align.CENTER, Align.MIN)
