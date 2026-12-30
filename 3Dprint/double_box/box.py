@@ -9,7 +9,7 @@ bottom_tick = 3                     # Floor thickness
 wall_t = 3                          # Standard wall thickness
 wall_cl = 1                         # Clearance between PCB and standard walls
 board_cl = 5                        # Clearance between Pi 5 and perfboard at X=0
-perf_left_extra = 3.0               # clearance for vertical PCB holding the RJ12s
+perf_left_extra = 4.0               # clearance for vertical PCB holding the RJ12s
 inner_box_h = 37                    # Inner wall height above floor
 pcb_t = 1.6                         # Standard PCB thickness
 
@@ -58,6 +58,11 @@ usb_cut_h = 14.5                    # USB-A opening height
 usb_z_off = 0.5                     # USB-A opening bottom above the Pi board top
 net_fillet = 0.5                    # Bottom corner radius of Ethernet / USB-A openings
 
+# --- Wider back section on the Pi side, for the back-right lid screw ---
+pi_back_extra = 3.5                 # How far that wall moves out
+pi_back_len = 12.0                  # Full-width length, measured from the back wall
+pi_back_ramp = 10.0                 # Ramp back to the regular width
+
 # --- Derived Footprint Dimensions ---
 perf_front_gap = rj_wall_center_dist - wall_t / 2   # 7.5 mm inner gap in front of perfboard
 perf_foot_w = board_cl + perf_w + wall_cl + perf_left_extra
@@ -68,6 +73,14 @@ piboard_foot_h = piboard_h + 2 * wall_cl
 
 box_h = inner_box_h + bottom_tick
 extra_t = rj_wall_t - wall_t
+
+pi_back_sk = make_face(Polyline(
+    (-piboard_foot_w + 1, -piboard_foot_h),
+    (-piboard_foot_w + 1, -piboard_foot_h + pi_back_len + pi_back_ramp),
+    (-piboard_foot_w, -piboard_foot_h + pi_back_len + pi_back_ramp),
+    (-piboard_foot_w - pi_back_extra, -piboard_foot_h + pi_back_len),
+    (-piboard_foot_w - pi_back_extra, -piboard_foot_h),
+    close=True))
 
 # 1. Clean 2D inner cavity footprint (with thickened front wall on perfboard side built in)
 inner_sk = (
@@ -85,7 +98,9 @@ base_inner_sk = (
     Rectangle(perf_foot_w, perf_foot_h, align=(Align.MIN, Align.MAX))
     + Pos(-piboard_foot_w, 0) * Rectangle(piboard_foot_w, piboard_foot_h, align=(Align.MIN, Align.MAX))
 )
-outer_sk = offset(base_inner_sk, wall_t, kind=Kind.INTERSECTION)
+base_inner_sk += pi_back_sk
+inner_sk += pi_back_sk
+outer_sk = offset(base_inner_sk.face().clean() if len(base_inner_sk.faces()) == 1 else base_inner_sk.clean(), wall_t, kind=Kind.INTERSECTION)
 
 # 3. Fillet 2D vertices before extruding
 inner_sk = fillet(inner_sk.vertices(), radius=1.0)
@@ -289,6 +304,48 @@ for rx in (rj1_x_center, rj2_x_center):
 for n in notches:
     part -= n
 
+# 12. Lid screws, all inside the outline: captive M2.5 nut slid in from the inner face
+screw_top = box_h - 2.0              # The lid has a 2 mm pad here, so it is 5 mm thick
+screw_nut_top = screw_top - 4.0      # 4 mm of material above the nut
+screw_slot_w, screw_slot_h = 5.2, 2.2
+screw_tip_room = 3.0                 # Screw hole depth below the slot
+screw_pad_r = 3.5                    # Lid pad radius
+boss_depth = 3.8                     # Corner boss depth (the perfboard is 4 mm from that wall)
+
+def nut_and_screw(x, y, angle, reach):
+    """Cutter for a screw at (x, y). The slot opens along `angle`, `reach` mm long."""
+    nut_r = screw_slot_w / math.sqrt(3)
+    hex_end = RegularPolygon(radius=nut_r, side_count=6, major_radius=True)
+    run = Pos(reach / 2, 0, 0) * Rectangle(reach, screw_slot_w)
+    slot = Pos(0, 0, screw_nut_top - screw_slot_h) * extrude(hex_end + run, screw_slot_h)
+    hole_z = screw_nut_top - screw_slot_h - screw_tip_room
+    hole = Pos(0, 0, hole_z) * Cylinder(pi_screw_d / 2, screw_top - hole_z, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    pad = Pos(0, 0, screw_top) * Cylinder(screw_pad_r, box_h - screw_top + 1, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return Pos(x, y, 0) * Rot(0, 0, angle) * (slot + hole + pad)
+
+boss_low = screw_top - 10.0
+
+def corner_boss(face_x, y, inward):
+    """Boss on the side wall at face_x, pointing inward (+1 = +X, -1 = -X), 45 degree underside."""
+    back, tip = face_x - inward, face_x + inward * boss_depth
+    profile = make_face(Polyline(
+        (back, 0, box_h), (tip, 0, box_h), (tip, 0, boss_low),
+        (face_x, 0, boss_low - boss_depth), (back, 0, boss_low - boss_depth), close=True))
+    return Pos(0, y, 0) * extrude(profile, amount=4.5, both=True, dir=(0, 1, 0))
+
+pi_back_x = -piboard_foot_w - pi_back_extra
+part += corner_boss(perf_foot_w, -perf_foot_h + 3.5, -1)          # back-left
+part += corner_boss(pi_back_x, -piboard_foot_h + 3.5, +1)         # back-right
+
+# Front-middle needs no boss: it sits in the thickened wall
+screws = [
+    (perf_foot_w - 1.2, -perf_foot_h + 4.0, 180, boss_depth),   # back-left
+    (15.0, -1.5, -90, extra_t),                                 # front-middle
+    (pi_back_x + 1.2, -piboard_foot_h + 4.0, 0, boss_depth),    # back-right
+]
+for sx, sy, ang, reach in screws:
+    part -= nut_and_screw(sx, sy, ang, reach)
+
 def region(x0, x1, y0, y1, z1):
     """Block from the underside of the floor up to z1, used to cut test pieces."""
     return Pos(x0, y0, 0) * Box(x1 - x0, y1 - y0, z1, align=(Align.MIN, Align.MIN, Align.MIN))
@@ -314,6 +371,9 @@ def test_pieces():
     pi_hole_y = pi_y0 + 23.5
     for hx in (pi_x0 + 3.5, pi_x0 + 52.5):
         net += part & region(max(hx - 4, pi_x0), min(hx + 4, pi_x0 + piboard_w), -piboard_foot_h + 4, pi_hole_y + 4.5, bottom_tick + pi_standoff_h)
+
+    # The neighbouring back-right corner with its lid screw, part of the same piece
+    net += part & region(pi_back_x - wall_t, pi_x0, -piboard_foot_h - wall_t, -piboard_foot_h + 8, screw_top)
 
     return {"test_usbc_hdmi": usbc, "test_eth_usb": net, "test_rj12": rj}
 
