@@ -2,6 +2,13 @@ from build123d import *
 import math
 import argparse
 
+# test prints:
+#   1. DONE  Thin wall at USB-C / micro-HDMI
+#   2. DONE  Counterbores / nut pockets: print without supports
+#   3. DONE  RJ12 opening and corner radius
+#   4. DONE  Ethernet / USB-A wall: fit and strength of the two posts
+#   5. DONE  Lid screw (on the Ethernet / USB piece): nut slot fit and screw
+
 # --- Board & Enclosure Dimensions ---
 perf_w, perf_h = 50, 70             # Perfboard size
 piboard_w, piboard_h = 56, 85       # Raspberry Pi 5 board size
@@ -52,10 +59,10 @@ plug_recess_h = 10.0                # Outer recess height (Z)
 pi_back_wall_t = 1.8                # Wall thickness at the USB-A connectors
 eth_cut_w = 16.4                    # Ethernet: 16.0 jack + 0.2 per side
 eth_cut_h = 13.5                    # Ethernet opening height
-eth_drop = 0.8                      # Ethernet opening bottom below the Pi board top
+eth_drop = 0.0                      # Ethernet opening bottom below the Pi board top
 usb_cut_w = 13.6                    # USB-A: 13.3 stack + 0.15 per side
 usb_cut_h = 14.5                    # USB-A opening height
-usb_z_off = 0.5                     # USB-A opening bottom above the Pi board top
+usb_z_off = 1.3                     # USB-A opening bottom above the Pi board top
 net_fillet = 0.5                    # Bottom corner radius of Ethernet / USB-A openings
 
 # --- Wider back section on the Pi side, for the back-right lid screw ---
