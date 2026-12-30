@@ -361,6 +361,8 @@ screws = [
 for sx, sy, ang, reach in screws:
     part -= nut_and_screw(sx, sy, ang, reach)
 
+part = chamfer(part.faces().filter_by(Plane.XY).sort_by(Axis.Z)[0].outer_wire().edges(), length=1)
+
 # 13. Lid: flat top, one tongue per notch, screw pads with counterbores
 lid_pad_cl = 0.3                     # Fit clearance per side for the round screw pads
 rj_tongue_extra = 0.3                # RJ12 tongues reach this far below their notch (0.3 gap left)
