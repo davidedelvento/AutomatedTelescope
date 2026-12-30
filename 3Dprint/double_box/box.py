@@ -383,6 +383,7 @@ for sx, sy, ang, reach in screws:
 
 # Upside down with the top face on the print bed
 lid_print = Pos(0, 0, box_h + lid_t) * Rot(180, 0, 0) * lid
+lid_print = chamfer(lid_print.faces().filter_by(Plane.XY).sort_by(Axis.Z)[0].outer_wire().edges(), length=1)
 
 def region(x0, x1, y0, y1, z1):
     """Block from the underside of the floor up to z1, used to cut test pieces."""
