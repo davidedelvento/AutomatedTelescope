@@ -253,6 +253,41 @@ part -= round_bottom(Pos(pi_x0 + 28.0, front_wall_y, bottom_tick) * Box(
     uSD_cut_w, wall_t + 4, uSD_cut_h, align=(Align.CENTER, Align.CENTER, Align.MIN)
 ), Axis.Y, 3.0)
 
+# 11. Open every port up to the rim: the lid's tongues will fill these notches
+def notch(x0, x1, y0, y1, z0):
+    """Everything above z0 within the given X / Y limits."""
+    return Pos(x0, y0, z0) * Box(x1 - x0, y1 - y0, box_h - z0 + 1.0, align=(Align.MIN, Align.MIN, Align.MIN))
+
+rj_top = rj_z_bottom + rj_h + 2 * rj_cl
+usbc_top = pi_z_top + 3.8
+eth_top = pi_z_top - eth_drop + eth_cut_h
+usb_top = pi_z_top - port_cl + usb_cut_h
+usd_top = bottom_tick + uSD_cut_h
+cable_top = cut_z_bottom + cut_h
+back_y0, back_y1 = -piboard_foot_h - wall_t - 1, -piboard_foot_h + 1
+eth_x0 = pi_x0 + 10.2 - eth_cut_w / 2
+
+notches = [
+    # USB-C + micro-HDMI (as wide as the outer recess)
+    notch(-piboard_foot_w - wall_t - 1, thin_inner_x + 1,
+          recess_y_mid - plug_recess_w / 2, recess_y_mid + plug_recess_w / 2, usbc_top),
+    # Ethernet + both USB-A, with a stepped lower edge
+    notch(eth_x0, eth_x0 + eth_cut_w, back_y0, back_y1, eth_top),
+    notch(eth_x0, step_x1, back_y0, back_y1, usb_top),
+    # microSD / button, and USB cable
+    notch(pi_x0 + 28.0 - uSD_cut_w / 2, pi_x0 + 28.0 + uSD_cut_w / 2, -1, wall_t + 1, usd_top),
+    notch(cut_x_left, cut_x_left + cut_w, perf_top_wall_y - wall_t, perf_top_wall_y + wall_t, cable_top),
+]
+# RJ12 sockets: window through the wall, plus the side grooves
+for rx in (rj1_x_center, rj2_x_center):
+    half_w = rj_w / 2 + rj_cl
+    notches.append(notch(rx - half_w, rx + half_w, -extra_t - 1, wall_t + rj_bulge + 1, rj_top))
+    notches.append(notch(rx - slot_w / 2, rx + slot_w / 2,
+                         rj_wall_y_mid - rj_groove_thick / 2, rj_wall_y_mid + rj_groove_thick / 2, rj_top))
+
+for n in notches:
+    part -= n
+
 def region(x0, x1, y0, y1, z1):
     """Block from the underside of the floor up to z1, used to cut test pieces."""
     return Pos(x0, y0, 0) * Box(x1 - x0, y1 - y0, z1, align=(Align.MIN, Align.MIN, Align.MIN))
