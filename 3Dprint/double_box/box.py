@@ -322,7 +322,7 @@ for n in notches:
 # 12. Lid screws, all inside the outline: captive M2.5 nut slid in from the inner face
 screw_top = box_h - 2.0              # The lid has a 2 mm pad here, so it is 5 mm thick
 screw_nut_top = screw_top - 4.0      # 4 mm of material above the nut
-screw_slot_w, screw_slot_h = 5.2, 2.2
+screw_slot_w, screw_slot_h = 5.2, 2.4
 screw_tip_room = 3.0                 # Screw hole depth below the slot
 screw_pad_r = 3.5                    # Lid pad radius
 boss_depth = 3.8                     # Corner boss depth (the perfboard is 4 mm from that wall)
