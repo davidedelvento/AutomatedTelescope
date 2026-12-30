@@ -1,6 +1,7 @@
 all: box.py
 	python3 $?
 	mv box.stl ~
+	mv lid.stl ~
 
 test: box.py
 	python3 $? --test
