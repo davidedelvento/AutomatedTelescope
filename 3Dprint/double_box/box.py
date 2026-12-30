@@ -270,8 +270,15 @@ part -= round_bottom(Pos(pi_x0 + 28.0, front_wall_y, bottom_tick) * Box(
 ), Axis.Y, 3.0)
 
 # 11. Open every port up to the rim: the lid's tongues will fill these notches
+lid_t = 3.0                          # Lid thickness
+lid_cl = 0.2                         # Fit clearance per side for tongues and screw pads
+tongue_cutters = []
+
 def notch(x0, x1, y0, y1, z0):
     """Everything above z0 within the given X / Y limits."""
+    # Remember a slightly smaller copy: it becomes the matching tongue on the lid
+    tongue_cutters.append(Pos(x0 + lid_cl, y0 + lid_cl, z0) * Box(
+        x1 - x0 - 2 * lid_cl, y1 - y0 - 2 * lid_cl, box_h - z0 + 1.0, align=(Align.MIN, Align.MIN, Align.MIN)))
     return Pos(x0, y0, z0) * Box(x1 - x0, y1 - y0, box_h - z0 + 1.0, align=(Align.MIN, Align.MIN, Align.MIN))
 
 rj_top = rj_z_bottom + rj_h + 2 * rj_cl
@@ -301,6 +308,7 @@ for rx in (rj1_x_center, rj2_x_center):
     notches.append(notch(rx - slot_w / 2, rx + slot_w / 2,
                          rj_wall_y_mid - rj_groove_thick / 2, rj_wall_y_mid + rj_groove_thick / 2, rj_top))
 
+full_walls = part                    # walls before notching: the source of the lid tongues
 for n in notches:
     part -= n
 
@@ -346,6 +354,27 @@ screws = [
 for sx, sy, ang, reach in screws:
     part -= nut_and_screw(sx, sy, ang, reach)
 
+# 13. Lid: flat top, one tongue per notch, screw pads with counterbores
+lid_cbore_d, lid_cbore_h = 5.0, 2.9  # For M2.5 socket heads (4.5 x 2.7 mm)
+
+lid = Pos(0, 0, box_h) * extrude(outer_sk, lid_t)
+# Cover the outer bulge between the RJ12s
+lid += Pos((rj1_x_center + rj2_x_center) / 2, wall_t - 0.5, box_h) * Box(
+    rj_spacing - 2 * rj_cl, rj_bulge + 0.5, lid_t, align=(Align.CENTER, Align.MIN, Align.MIN))
+for t in tongue_cutters:
+    lid += full_walls & t
+for sx, sy, ang, reach in screws:
+    lid += Pos(sx, sy, screw_top) * Cylinder(
+        screw_pad_r - lid_cl, box_h - screw_top, align=(Align.CENTER, Align.CENTER, Align.MIN))
+for sx, sy, ang, reach in screws:
+    lid -= Pos(sx, sy, screw_top - 1) * Cylinder(
+        pi_screw_d / 2, lid_t + 5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    lid -= Pos(sx, sy, box_h + lid_t - lid_cbore_h) * Cylinder(
+        lid_cbore_d / 2, lid_cbore_h + 1, align=(Align.CENTER, Align.CENTER, Align.MIN))
+
+# Upside down with the top face on the print bed
+lid_print = Pos(0, 0, box_h + lid_t) * Rot(180, 0, 0) * lid
+
 def region(x0, x1, y0, y1, z1):
     """Block from the underside of the floor up to z1, used to cut test pieces."""
     return Pos(x0, y0, 0) * Box(x1 - x0, y1 - y0, z1, align=(Align.MIN, Align.MIN, Align.MIN))
@@ -379,11 +408,11 @@ def test_pieces():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("-t", "--test", action="store_true", help="Export small pieces for test prints instead of the box")
+    parser.add_argument("-t", "--test", action="store_true", help="Export small pieces for test prints instead of the box and lid")
     parser.add_argument("-f", "--force", action="store_true", help="Export even if the geometry check fails")
     args = parser.parse_args()
 
-    pieces = test_pieces() if args.test else {"box": part}
+    pieces = test_pieces() if args.test else {"box": part, "lid": lid_print}
     for n, p in pieces.items():
         if not args.force:
             assert p.is_valid and len(p.solids()) == 1, "bad geometry for " + n
