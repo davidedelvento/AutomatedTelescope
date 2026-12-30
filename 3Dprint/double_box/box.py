@@ -367,9 +367,6 @@ rj_tongue_extra = 0.3                # RJ12 tongues reach this far below their n
 lid_cbore_d, lid_cbore_h = 5.0, 2.9  # For M2.5 socket heads (4.5 x 2.7 mm)
 
 lid = Pos(0, 0, box_h) * extrude(outer_sk, lid_t)
-# Cover the outer bulge between the RJ12s
-lid += Pos((rj1_x_center + rj2_x_center) / 2, wall_t - 0.5, box_h) * Box(
-    rj_spacing - 2 * rj_cl, rj_bulge + 0.5, lid_t, align=(Align.CENTER, Align.MIN, Align.MIN))
 for t in tongue_cutters:
     tongue = full_walls & t
     lid += tongue
