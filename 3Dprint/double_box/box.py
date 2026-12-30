@@ -362,6 +362,8 @@ for sx, sy, ang, reach in screws:
     part -= nut_and_screw(sx, sy, ang, reach)
 
 # 13. Lid: flat top, one tongue per notch, screw pads with counterbores
+lid_pad_cl = 0.3                     # Fit clearance per side for the round screw pads
+rj_tongue_extra = 0.3                # RJ12 tongues reach this far below their notch (0.3 gap left)
 lid_cbore_d, lid_cbore_h = 5.0, 2.9  # For M2.5 socket heads (4.5 x 2.7 mm)
 
 lid = Pos(0, 0, box_h) * extrude(outer_sk, lid_t)
@@ -369,10 +371,13 @@ lid = Pos(0, 0, box_h) * extrude(outer_sk, lid_t)
 lid += Pos((rj1_x_center + rj2_x_center) / 2, wall_t - 0.5, box_h) * Box(
     rj_spacing - 2 * rj_cl, rj_bulge + 0.5, lid_t, align=(Align.CENTER, Align.MIN, Align.MIN))
 for t in tongue_cutters:
-    lid += full_walls & t
+    tongue = full_walls & t
+    lid += tongue
+    if abs(t.bounding_box().min.Z - rj_top) < 1e-3:          # RJ12 tongues only
+        lid += Pos(0, 0, -rj_tongue_extra) * tongue
 for sx, sy, ang, reach in screws:
     lid += Pos(sx, sy, screw_top) * Cylinder(
-        screw_pad_r - lid_cl, box_h - screw_top, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        screw_pad_r - lid_pad_cl, box_h - screw_top, align=(Align.CENTER, Align.CENTER, Align.MIN))
 for sx, sy, ang, reach in screws:
     lid -= Pos(sx, sy, screw_top - 1) * Cylinder(
         pi_screw_d / 2, lid_t + 5, align=(Align.CENTER, Align.CENTER, Align.MIN))
