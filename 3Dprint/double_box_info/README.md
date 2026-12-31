@@ -10,11 +10,13 @@ A two-part 3D-printed case holding a Raspberry Pi 5 next to a 50 × 70 mm perfbo
 - **Easy-to-reach ports:** the walls are thinner at USB-C, micro-HDMI (1 mm) and USB-A (1.8 mm), so plugs seat properly.
 - **Captive nuts:** the lid screws into M2.5 nuts, not into plastic, and nothing sticks out of the walls.
 - **No supports:** print the box floor-down and the lid top-down.
-- **Passive cooling:** made for a Pi with a large heat sink under light load. The lid has no vents.
+- **Passive cooling:** made for a Pi with a large heat sink under light load. The lid has no vents, but there are plenty of other
+  places for air to enter. The plan is to use it in freezing temperatures, so it should not be a problem anyways
 
 ## Printing
 
 `python box.py` creates `box.stl` and `lid.stl`. Add `-t` for small fit-test pieces instead, which are worth printing first on a different printer.
+The author used an Anycubic Kobra 3 v2
 
 | Box | Lid |
 |---|---|
@@ -27,7 +29,7 @@ A two-part 3D-printed case holding a Raspberry Pi 5 next to a 50 × 70 mm perfbo
 | 3 | M2.5 × 10 socket head screw | Lid |
 | 4 | M2.5 × 16 screw | Pi 5 |
 | 7 | M2.5 hex nut | 3 for the lid, 4 for the Pi |
-| 4 | M2 screw (length to suit your standoffs) | Perfboard, from below |
+| 4 | M2 screw (length to suit your standoffs) | [Perfboard](../docs/hardware/perfboard.jpg), from below |
 
 ## Assembly
 
