@@ -72,3 +72,7 @@ With a splitter, the hand controller and the optocouplers work in parallel. If
 the hand controller holds one direction while the Pico holds the opposite one, the
 drive sees a fast slew. An optional toggle switch in the +5 V feed to the four R3
 resistors disables all remote moves and lets the hand controller take over.
+
+| Pico on the perfboard, alone | Pico on the perfboard, next to the Raspberry Pi 5 |
+|---|---|
+| ![Pico on the perfboard](perfboard.jpg) | ![Next to the Raspberry Pi 5](both.jpg) |
