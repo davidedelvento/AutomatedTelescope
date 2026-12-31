@@ -3,8 +3,10 @@
 The Pico drives four optocouplers whose outputs act as extra buttons in
 parallel with the hand controller, on the 492's HC/CCD jack (RJ-12).
 
-Diagrams: [single channel](../pico/test_pico/1_first_test_optocoupler_breadboard.svg),
-[four channels with the Pico](../pico/test_pico/2_four_channel_pico_optocoupler_breadboard_labeled.svg).
+Diagrams:
+![single channel](../../pico/test_pico/1_first_test_optocoupler_breadboard.svg),
+![four channels with the Pico](../../pico/test_pico/2_four_channel_pico_optocoupler_breadboard_labeled.svg).
+![perfboard plan](plan.jpg)
 
 ## Parts
 
