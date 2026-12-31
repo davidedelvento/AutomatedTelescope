@@ -51,7 +51,7 @@ Work in progress.
 
 ## Getting started
 
-1. Build the [circuit](docs/hardware.md) and check if it works on your mount controller.
+1. Build the [circuit](docs/hardware) and check if it works on your mount controller.
 2. Run the tests with the Pico's [bench tests](pico/test_pico/README.md).
 3. Flash the [firmware](pico/pico_fw_v0.1/README.md) and run its first-run checklist.
 4. Set up the [Pi](pi/README.md).
