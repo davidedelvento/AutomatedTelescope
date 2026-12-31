@@ -29,7 +29,7 @@ The author used an Anycubic Kobra 3 v2
 | 3 | M2.5 × 10 socket head screw | Lid |
 | 4 | M2.5 × 16 screw | Pi 5 |
 | 7 | M2.5 hex nut | 3 for the lid, 4 for the Pi |
-| 4 | M2 screw (length to suit your standoffs) | [Perfboard](../docs/hardware/perfboard.jpg), from below |
+| 4 | M2 screw (length to suit your standoffs) | [Perfboard](../../docs/hardware/perfboard.jpg), from below |
 
 ## Assembly
 
