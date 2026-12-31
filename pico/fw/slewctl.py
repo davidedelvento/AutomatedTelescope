@@ -13,7 +13,8 @@ slewctl.py - host-side test tool for the Pico slew controller.
     python3 slewctl.py stop
     python3 slewctl.py shell                 # interactive, sends keep-alives for you
 
-Use  -p /dev/ttyACM1  if the Pico is not on /dev/ttyACM0.
+Use  -p /dev/ttyACM1  if the Pico is not on /dev/ttyACM0. Over the UART jumper link
+use the Pi serial device (e.g. -p /dev/ttyAMA0 on a Pi 5).
 
 While a move is running the Pico stops it if it hears nothing for
 host_timeout_ms (default 2 s), so this tool sends PING every 0.5 s while it
@@ -141,7 +142,9 @@ def shell(dev):
 
 def main():
     ap = argparse.ArgumentParser(description="Slew controller test tool")
-    ap.add_argument("-p", "--port", default="/dev/ttyACM0")
+    ap.add_argument("-p", "--port", default="/dev/ttyACM0",
+                    help="serial device: /dev/ttyACM0 for USB, the Pi UART (see README) for the jumper link")
+    ap.add_argument("-b", "--baud", type=int, default=115200)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("ping")
@@ -167,7 +170,7 @@ def main():
 
     a = ap.parse_args()
     try:
-        dev = Slew(a.port)
+        dev = Slew(a.port, a.baud)
     except serial.SerialException as e:
         sys.exit("cannot open %s: %s" % (a.port, e))
 

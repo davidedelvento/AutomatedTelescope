@@ -29,7 +29,7 @@ Most of these are available at [Sparkfun](https://www.sparkfun.com/)
   then released can be held near 2 V instead of falling to 0 V when the pull-down is too weak. Raspberry Pi's
   workaround is an external pull-down of 8.2 kΩ or less. With a weaker R2 the transistor, and therefore the
   mount's button, could stay on after a watchdog reset, which is exactly the case the Pico is there to cover.
-  The first version used 10 kΩ; 5.1 kΩ passed the [bench tests](../pico/test_pico/README.md) on the author's board
+  The first version used 10 kΩ; 5.1 kΩ passed the [bench tests](../../pico/test_pico/README.md) on the author's board
   (whether a given board is affected depends on the chip stepping, which was not checked).
 - Default GPIOs are GP2 to GP5. Which channel goes to which jack pin is found by trial and set in the firmware config.
 
@@ -78,3 +78,28 @@ resistors disables all remote moves and lets the hand controller take over.
 | Pico on the perfboard, alone | Pico on the perfboard, next to the Raspberry Pi 5 |
 |---|---|
 | ![Pico on the perfboard](perfboard.jpg) | ![Next to the Raspberry Pi 5](both.jpg) |
+
+## Connection to the Pi (USB or UART)
+
+The firmware serves both links. USB needs only the cable. The UART uses three jumpers (about 8 cm is fine at 115200
+baud) and has not been tried on the bench yet. Both boards use 3.3 V logic. **Never connect 5 V to a Pico data pin.**
+
+| Pico 2 | Pi 5 40-pin header |
+|---|---|
+| GP16 (pin 21), UART0 TX | GPIO15 / RXD (pin 10) |
+| GP17 (pin 22), UART0 RX | GPIO14 / TXD (pin 8) |
+| GND (e.g. pin 23) | GND (e.g. pin 6) |
+
+TX goes to RX and RX to TX. The two grounds must be joined. The pins can be changed with `SET uart_tx` and `SET uart_rx`.
+
+**Power.** The perfboard has a 3-way jumper to select USB or UART operation (VBUS or VSYS). VBUS has 5 V only while USB
+is plugged in, so without USB the Pico must be fed on **VSYS** (pin 39) and the R3 LED supply must come from VSYS too.
+If the Pi's 5 V can reach VSYS while USB is also plugged in, the Pico datasheet calls for a series Schottky diode on
+that external feed. The LED current from VSYS is a little lower than from VBUS; measure it (the drive needs more than
+about 3.5 mA).
+
+**Pi side.** Enable the serial hardware and disable the serial login console (`sudo raspi-config`, Interface Options,
+Serial Port), add your user to the `dialout` group and reboot. On a Pi 5 the header UART is `/dev/ttyAMA0`;
+`/dev/serial0` normally points to the separate debug connector. Then
+`python3 pico/fw/slewctl.py -p /dev/ttyAMA0 status` should answer with `link=uart uart=ok`.
+If there is no answer: swap TX and RX, check the ground jumper, and check that nothing else is using the port.

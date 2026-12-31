@@ -4,6 +4,7 @@ try:
 except ImportError:
     raise SystemExit("SKIP: pyserial not installed")
 import sys, time, types, os, pty, threading, tempfile, subprocess
+sys.dont_write_bytecode = True
 t0 = time.monotonic()
 time.ticks_us = lambda: int((time.monotonic() - t0) * 1e6)
 time.ticks_ms = lambda: int((time.monotonic() - t0) * 1e3)
@@ -27,13 +28,13 @@ m.WDT_RESET = 3; m.reset = lambda: None; sys.modules["machine"] = m
 sys.implementation._machine = "Pico 2 with RP2350"
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "pico" / "pico_fw_v0.1"))
+sys.path.insert(0, str(ROOT / "pico" / "fw"))
 import slew
 slew.CONFIG_FILE = os.path.join(tempfile.mkdtemp(), "c.json")
 
 master, slave = pty.openpty()
 ptyname = os.ttyname(slave)
-ctl = slew.Controller(lambda s: os.write(master, (s + "\n").encode()))
+ctl = slew.Controller(lambda s, iface: os.write(master, (s + "\n").encode()))
 stop = False
 def loop():
     buf = b""
@@ -48,7 +49,7 @@ def loop():
 threading.Thread(target=loop, daemon=True).start()
 
 def cli(*a):
-    r = subprocess.run([sys.executable, str(ROOT / "pico" / "pico_fw_v0.1" / "slewctl.py"), "-p", ptyname, *a],
+    r = subprocess.run([sys.executable, str(ROOT / "pico" / "fw" / "slewctl.py"), "-p", ptyname, *a],
                        capture_output=True, text=True, timeout=20)
     return r.returncode, r.stdout.strip()
 

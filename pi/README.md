@@ -45,7 +45,7 @@ sudo apt install ./d50_star_database.deb     # the "unsandboxed as root" notice 
 - Plate solver: `astap_cli -h`, then solve any existing star photo. On the Raspberry Pi 5, preliminary tests indicate plate solving in about 3 to 10 seconds
   if a close-enough FOV is provided, or 25+ seconds if it is not (the design takes this into accout). If you use a different board, note the command that
   worked and how long it took, since if it's too slow you may need to design around it.
-- Pico: plug it in and run `python3 slewctl.py status` from `pico/pico_fw_v0.1/`.
+- Pico: plug it in and run `python3 slewctl.py status` from `pico/fw/`.
 
 For calibration solves, shoot JPEG (Large, Fine) with gphoto2, which ASTAP
 handles. Keep NEF for the real imaging runs; `astap_cli` does not read NEF.

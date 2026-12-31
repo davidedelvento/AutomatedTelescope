@@ -69,7 +69,7 @@ The Losmandy 492-specific parts are:
 
 For another mount, first measure on its control port: the idle voltage of each line, the
 current when shorted to common, and whether a button is a plain switch to the common
-pin. Then check the optocoupler margin ([docs/hardware.md](docs/hardware.md)). Alternatively
+pin. Then check the optocoupler margin ([docs/hardware](docs/hardware/README.md)). Alternatively
 you can plan for relais. This is the most important part, once that is done, a different
 bracket and a different `SLEW` implementation for e.g. dedicated speed buttons would be
 very easy to deal with.
@@ -83,7 +83,7 @@ mount during first runs, and keep the firmware's `max_ms` limit low.
 
 | Path | Contents |
 |---|---|
-| [docs/hardware.md](docs/hardware.md) | Circuit, measured behavior of the 492 drive, notes for adapting to other mounts |
+| [docs/hardware](docs/hardware/README.md) | Circuit, measured behavior of the 492 drive, notes for adapting to other mounts |
 | [docs/handoff/](docs/handoff/) | Design decisions and roadmap, written as a briefing for continuing the work in a new session |
 | [pico/](pico/) | Pico firmware (MicroPython) with its host tool, and bench tests for the circuit |
 | [pi/](pi/) | Raspberry Pi setup and verification (camera, plate solver, Pico) |

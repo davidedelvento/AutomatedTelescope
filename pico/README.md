@@ -14,7 +14,7 @@ own hardware watchdog kicks in, and stops the movement after few seconds of the 
 | Directory | Contents |
 |---|---|
 | [test_pico/](test_pico/README.md) | Bench tests and breadboard diagrams for the optocoupler circuit |
-| [pico_fw_v0.1/](pico_fw_v0.1/README.md) | MicroPython firmware that presses the drive's buttons, plus `slewctl.py`, a host-side test tool |
+| [fw/](fw/README.md) | MicroPython firmware that presses the drive's buttons (USB or UART), plus `slewctl.py`, a host-side test tool |
 
 
 Requirements: a Pico 2 (RP2350) with MicroPython (RPI_PICO2 build from
@@ -22,5 +22,5 @@ micropython.org), and `pip install mpremote pyserial` on the computer. An older 
 would probably work fine too, but it is untested.
 
 The circuit is
-described in [docs/hardware.md](../docs/hardware.md). Run the bench tests first, with
+described in [docs/hardware](../docs/hardware/README.md). Run the bench tests first, with
 the mount disconnected, then the firmware.

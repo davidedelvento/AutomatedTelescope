@@ -29,9 +29,11 @@ This file says what has happened since.
 - Firmware in MicroPython. The Pico only executes timed presses; the host decides (plate-solve loop).
 - Watchdog 2 s, fed once per loop pass. While moving, a silent host (default 2 s) causes a software stop (`DONE HOSTLOST`)
   rather than a chip reset, so USB stays connected. The hardware watchdog covers firmware hangs.
-- R2 = 5.1 kΩ (E9, see [hardware.md](hardware.md)). Optocoupler stage and R3 = 330 Ω unchanged.
+- R2 = 5.1 kΩ (E9, see [the hardware notes](hardware/README.md)). Optocoupler stage and R3 = 330 Ω unchanged.
 - Slow-speed recommendation: 4x sidereal, set by hand with G/S each session (the drive resets to 0.3x at power-up).
   Nominal focal length does not drive this choice; frames are large compared with the corrections.
+- Pi to Pico link: USB or UART, both served by [the firmware](../pico/fw/README.md) (UART0 on GP16/GP17). The UART is
+  tested with a fake only, **not on real jumpers yet**. Wiring, power and Pi setup: [the hardware notes](hardware/README.md).
 - Pi 5 runs headless (Raspberry Pi OS Lite). The capture/solve/correct loop runs autonomously on the Pi (in `tmux`), so
   a lost Wi-Fi link does not stop a session. Network: the Pi's own hotspot is preferred (same setup at home and on
   trips); joining the home Wi-Fi is acceptable. Ekos/INDI is not decided.
@@ -39,6 +41,19 @@ This file says what has happened since.
   (enclosure design: insulated, lightly warmed).
 - Solves use: measured focal length, then nominal, then ASTAP auto. The measured focal length is stored per optical
   setup in `slewcal.json` (not tracked) when it is new or changes by more than 2%.
+
+## Next (suggested order)
+
+1. Desk tests on the Pi that need no sky: `solvetest.py camera-info` (then fill in `camera.set_config`), a first
+   `solvetest.py shoot`, and `speedtest` (ASTAP `-z` on a 24 MP frame).
+2. Bench-check the firmware over USB, then over the UART jumpers (checklist in its README), and measure the LED
+   current when the Pico is powered through VSYS. Update `STATUS.md` with what you find.
+3. Decide the capture strategy for imaging runs: solving needs JPEG (`astap_cli` does not read NEF), stacking wants RAW.
+   Either shoot RAW+JPEG and solve the JPEG, or take separate short solve exposures between imaging frames.
+4. Shared module: solve log, plausibility gates, failure counter, `notify()` (see "Designed, not built yet").
+5. Calibration stages on a clear night, 102 mm refractor first with the drive at 4x. Directions are labelled provisionally:
+   which of channels 1 and 2 is east, and which of 3 and 4 is north, comes out of the calibration.
+6. Recentering loop; then the horizon profile, alarm path and optional hour-angle limit.
 
 ## Designed, not built yet
 

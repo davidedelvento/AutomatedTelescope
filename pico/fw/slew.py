@@ -5,16 +5,18 @@ The Pico is a real-time executor with safety logic. The host decides what to
 do (closed loop with plate solving); the Pico only runs timed button presses
 and makes sure nothing stays pressed.
 
-Protocol: line based text over USB CDC serial, '\n' terminated.
-See README.md for the full command list.
+Protocol: line based text, '\n' terminated, over two serial links at the same time:
+USB CDC (programming, bench work) and a hardware UART (the Pi, over short jumpers).
+A reply goes back on the link the command came from. See README.md for the commands.
 
 Safety summary
   * All outputs low at boot.
   * One motion at a time. Opposite channels are only ever closed together
     inside the SLEW sequence (enforced in _close()).
   * Hard maximum duration per command (config: max_ms).
-  * Host keep-alive: while moving, every received line counts as a
-    keep-alive. If nothing arrives for host_timeout_ms, outputs are released.
+  * Host keep-alive: while moving, every line received on the link that started
+    the move counts as a keep-alive. If nothing arrives on that link for
+    host_timeout_ms, outputs are released.
   * Hardware watchdog (2 s), fed once per main-loop pass. If the firmware
     hangs, the chip resets and the pins go back to inputs (the external
     pull-downs then open the transistors).
@@ -28,7 +30,7 @@ import gc
 import machine
 from machine import Pin
 
-FW_VERSION = "0.1.0"
+FW_VERSION = "0.2.0"
 
 NUM_CH = 4
 DIRS = "NSEW"
@@ -55,6 +57,9 @@ DEFAULTS = {
     "gap_ms": 50,                                     # A-to-B gap in SLEW
     "max_ms": 60000,                                  # max duration of one command
     "host_timeout_ms": 2000,                          # 0 disables host-loss stop
+    "uart_id": 0,                                     # hardware UART for the Pi link; -1 = off (applies after REBOOT)
+    "uart_tx": 16, "uart_rx": 17,                      # GPIO of the Pico UART pins (applies after REBOOT)
+    "uart_baud": 115200,                              # applies after REBOOT
 }
 
 LIMITS = {
@@ -62,6 +67,7 @@ LIMITS = {
     "map_N": (1, NUM_CH), "map_S": (1, NUM_CH), "map_E": (1, NUM_CH), "map_W": (1, NUM_CH),
     "gap_ms": (0, 5000),
     "max_ms": (1000, 300000),   # 300 s keeps us inside the ticks_us wrap window
+    "uart_id": (-1, 1), "uart_tx": (0, 29), "uart_rx": (0, 29), "uart_baud": (9600, 921600),
 }
 
 
@@ -100,6 +106,12 @@ def validate(key, value):
     return n
 
 
+def uart_pins_ok(cfg):
+    pins = [cfg["pin_%d" % c] for c in range(1, NUM_CH + 1)]
+    return (cfg["uart_tx"] != cfg["uart_rx"] and cfg["uart_tx"] not in pins
+            and cfg["uart_rx"] not in pins)
+
+
 def load_config():
     cfg = dict(DEFAULTS)
     try:
@@ -118,6 +130,10 @@ def load_config():
     if len(set(pins)) != NUM_CH:
         for c in range(1, NUM_CH + 1):
             cfg["pin_%d" % c] = DEFAULTS["pin_%d" % c]
+    if not uart_pins_ok(cfg):
+        cfg["uart_tx"], cfg["uart_rx"] = DEFAULTS["uart_tx"], DEFAULTS["uart_rx"]
+        if not uart_pins_ok(cfg):
+            cfg["uart_id"] = -1
     return cfg
 
 
@@ -175,12 +191,15 @@ class Controller:
         self._sio_out, self._sio_clr = _sio_addrs()
         self.setup_pins()
         self.boot_ms = ticks_ms()
-        self.last_host = self.boot_ms
+        self.last_host = {"usb": self.boot_ms, "uart": self.boot_ms}
+        self.iface = "usb"           # link of the command being handled
+        self.move_iface = "usb"      # link that started the running move
+        self.uart_state = "off"      # off | ok | error (set by run())
         self.wdt_reset = 1 if machine.reset_cause() == machine.WDT_RESET else 0
 
     # -- helpers --
-    def reply(self, text):
-        self.out(text)
+    def reply(self, text, iface=None):
+        self.out(text, iface or self.iface)
 
     def setup_pins(self):
         for gp in self.gps:
@@ -253,6 +272,7 @@ class Controller:
     # -- motion --
     def start_nudge(self, ch, ms):
         gc.collect()
+        self.move_iface = self.iface
         self._close(ch)
         self.t_start = ticks_us()
         self.end_us = ticks_add(self.t_start, ms * 1000)
@@ -260,6 +280,7 @@ class Controller:
 
     def start_slew(self, a, b, gap_us, hold_us):
         gc.collect()
+        self.move_iface = self.iface
         self.a_ch, self.b_ch, self.hold_us = a, b, hold_us
         self._close(a)
         self.t_start = ticks_us()
@@ -280,14 +301,14 @@ class Controller:
         self.release_all()
         elapsed = ticks_diff(ticks_us(), self.t_start)
         self.state = IDLE
-        self.reply("DONE %s elapsed_us=%d" % (reason, elapsed))
+        self.out("DONE %s elapsed_us=%d" % (reason, elapsed), self.move_iface)
 
     def tick(self):
         """Call every main-loop pass."""
         if self.state == IDLE:
             return
         ht = self.cfg["host_timeout_ms"]
-        if ht and ticks_diff(ticks_ms(), self.last_host) > ht:
+        if ht and ticks_diff(ticks_ms(), self.last_host[self.move_iface]) > ht:
             self.finish("HOSTLOST")
             return
         if self.state == GAP:
@@ -302,8 +323,9 @@ class Controller:
             self.finish("COMPLETE")
 
     # -- commands --
-    def handle_line(self, line):
-        self.last_host = ticks_ms()
+    def handle_line(self, line, iface="usb"):
+        self.iface = iface
+        self.last_host[iface] = ticks_ms()
         line = line.strip()
         if not line:
             return
@@ -355,10 +377,10 @@ class Controller:
         rem = 0
         if self.state in (NUDGE, SLEW):
             rem = max(0, ticks_diff(self.end_us, ticks_us()) // 1000)
-        self.reply("OK fw=%s state=%s outputs=%s remaining_ms=%d uptime_ms=%d wdt_reset=%d release_fallbacks=%d"
+        self.reply("OK fw=%s state=%s outputs=%s remaining_ms=%d uptime_ms=%d wdt_reset=%d release_fallbacks=%d link=%s uart=%s"
                    % (FW_VERSION, self.state, outputs, rem,
                       ticks_diff(ticks_ms(), self.boot_ms), self.wdt_reset,
-                      self.rel_fallbacks))
+                      self.rel_fallbacks, self.iface, self.uart_state))
 
     def _cmd_nudge(self, parts):
         if len(parts) != 3:
@@ -416,53 +438,169 @@ class Controller:
                 k = "pin_%d" % ch
                 if k != key and self.cfg[k] == val:
                     raise CmdError("BADARG", "GPIO %d already used by channel %d" % (val, ch))
+        if key.startswith("pin_") or key in ("uart_tx", "uart_rx"):
+            trial = dict(self.cfg)
+            trial[key] = val
+            if not uart_pins_ok(trial):
+                raise CmdError("BADARG", "UART pins must differ from each other and from the channel pins")
         if self.cfg[key] != val:
             self.cfg[key] = val
             save_config(self.cfg)
             if key.startswith("pin_"):
                 self.setup_pins()
-        self.reply("OK %s=%s" % (key, val))
+        note = " (applies after REBOOT)" if key.startswith("uart_") else ""
+        self.reply("OK %s=%s%s" % (key, val, note))
+
+
+# ------------------------------------------------------------ serial links ----
+
+TOO_LONG = object()
+
+
+class LineReader:
+    """Collects characters into lines."""
+
+    def __init__(self):
+        self.buf = ""
+        self.overflow = False
+
+    def feed(self, c):
+        """Returns None, a finished line (possibly empty), or TOO_LONG."""
+        if c == "\n" or c == "\r":
+            if self.overflow:
+                self.overflow = False
+                self.buf = ""
+                return TOO_LONG
+            line = self.buf
+            self.buf = ""
+            return line
+        if len(self.buf) < MAX_LINE:
+            self.buf += c
+        else:
+            self.overflow = True
+        return None
+
+
+class UsbLink:
+    """USB CDC through stdin/stdout (the same port as the REPL)."""
+    name = "usb"
+
+    def __init__(self):
+        import select
+        self.poller = select.poll()
+        self.poller.register(sys.stdin, select.POLLIN)
+
+    def read(self):
+        out = ""
+        n = 0
+        while n < 64 and self.poller.poll(0):
+            c = sys.stdin.read(1)
+            if not c:
+                break
+            out += c
+            n += 1
+        return out
+
+    def write(self, text):
+        sys.stdout.write(text + "\n")
+
+    def flush(self):
+        for _ in range(50):
+            if not self.read():
+                break
+
+
+class UartLink:
+    """Hardware UART to the Pi: 3.3 V, 8N1, a few cm of jumper wire."""
+    name = "uart"
+
+    def __init__(self, uart_id, tx, rx, baud):
+        try:
+            Pin(rx, Pin.IN, Pin.PULL_UP)   # keep the line idle-high while the Pi is off or booting
+        except Exception:
+            pass
+        self.uart = machine.UART(uart_id, baudrate=baud, tx=Pin(tx), rx=Pin(rx),
+                                 rxbuf=512, txbuf=512, timeout=0)
+
+    def read(self):
+        if not self.uart.any():
+            return ""
+        data = self.uart.read(64)
+        if not data:
+            return ""
+        # keep printable ASCII and line ends; line noise is dropped here
+        return "".join([chr(b) for b in data if b == 10 or b == 13 or 32 <= b < 127])
+
+    def write(self, text):
+        self.uart.write(text + "\n")
+
+    def flush(self):
+        for _ in range(50):
+            if not self.read():
+                break
+
+
+_links = {}
+
+
+def _out(text, iface):
+    link = _links.get(iface)
+    if link is None:
+        return
+    try:
+        link.write(text)
+    except OSError:
+        pass
+
+
+def _broadcast(text):
+    for name in _links:
+        _out(text, name)
+
+
+def service(ctl, links, readers):
+    """One pass over all links: read what has arrived, run complete lines."""
+    for link in links:
+        reader = readers[link.name]
+        for c in link.read():
+            res = reader.feed(c)
+            if res is None:
+                continue
+            if res is TOO_LONG:
+                ctl.reply("ERR BADARG line too long", link.name)
+            else:
+                ctl.handle_line(res, link.name)
 
 
 # ------------------------------------------------------------- main loop ----
 
-def _out(text):
-    sys.stdout.write(text + "\n")
-
-
 def run():
-    import select
     ctl = Controller(_out)           # pins low as the very first thing
+    links = [UsbLink()]
+    cfg = ctl.cfg
+    if cfg["uart_id"] >= 0:
+        try:
+            links.append(UartLink(cfg["uart_id"], cfg["uart_tx"], cfg["uart_rx"], cfg["uart_baud"]))
+            ctl.uart_state = "ok"
+        except Exception as e:
+            ctl.uart_state = "error"
+            print("WARN uart init failed: %s" % e)
+    for lk in links:
+        _links[lk.name] = lk
+    readers = {lk.name: LineReader() for lk in links}
+
     time.sleep_ms(BOOT_WINDOW_MS)    # Ctrl-C / mpremote still works here
     wdt = machine.WDT(timeout=WDT_TIMEOUT_MS)
-    ctl.last_host = ticks_ms()
-    _out("READY slew-controller fw=%s" % FW_VERSION)
+    for lk in links:
+        lk.flush()                   # anything sent while booting is stale: never act on it
+    now = ticks_ms()
+    for name in ctl.last_host:
+        ctl.last_host[name] = now
+    _broadcast("READY slew-controller fw=%s" % FW_VERSION)
 
-    poller = select.poll()
-    poller.register(sys.stdin, select.POLLIN)
-    buf = ""
-    overflow = False
     try:
         while True:
-            n = 0
-            while n < 64 and poller.poll(0):
-                n += 1
-                c = sys.stdin.read(1)
-                if not c:
-                    break
-                if c == "\n" or c == "\r":
-                    if overflow:
-                        overflow = False
-                        buf = ""
-                        ctl.reply("ERR BADARG line too long")
-                    else:
-                        line = buf
-                        buf = ""
-                        ctl.handle_line(line)
-                elif len(buf) < MAX_LINE:
-                    buf += c
-                else:
-                    overflow = True
+            service(ctl, links, readers)
             ctl.tick()
             wdt.feed()
             time.sleep_us(200)
