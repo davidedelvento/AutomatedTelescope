@@ -9,10 +9,11 @@ alu_w, alu_t = 127.0, 25.4
 alu_r_web = 6.0    # "bottom fillet" GUESS
 alu_r_lip = 1.0    # "top fillet" GUESS
 
-# Tongue of the Pi/Pico box (ours to choose)
-tongue_w, tongue_t = 120.0, 12.0
-neck_w = 90.0
-tongue_r = 4.0
+# The Pi/Pico box
+pibox_w, pibox_t = 125.0, 46.0
+pibox_stop = 2
+neck_w = 90
+pibox_r = 2.0
 
 # Fit
 clear = 0.5        # gap per side
@@ -32,12 +33,12 @@ plate_z = alu_len + end_play   # inner face of the C's plate
 lip_len = 12.0                 # how far the return reaches back
 cplate_len = plate_z + wall - length
 cplate_top = alu_t + 2 * wall
-cplate_wid = tongue_w - tongue_r * 2
+cplate_wid = pibox_w - pibox_r * 2
 il_len = 50                    # length of the interlocking section
 
 # Derived
 low_w, low_h = alu_w + 2 * clear, alu_t + 2 * clear
-up_w, up_h = tongue_w + 2 * clear, tongue_t + 2 * clear
+up_w, up_h = pibox_w + 2 * clear, pibox_t + 2 * clear
 low_open = low_w - 2 * alu_lip
 up_open = neck_w + 2 * clear
 out_w = max(low_w, up_w) + 2 * wall
@@ -66,7 +67,7 @@ profile = fillet(profile.vertices(), outer_r)
 profile -= cavity(low_w, low_h, y_low, alu_r_lip + clear, alu_r_web + clear)
 profile -= opening(low_open, -1)
 # Upper channel: web below, lips at the top
-profile -= cavity(up_w, up_h, y_up, tongue_r, tongue_r)
+profile -= cavity(up_w, up_h, y_up, pibox_r, pibox_r)
 profile -= opening(up_open, y_up + up_h - 1)
 
 # Round the lip tips (2D)
@@ -99,7 +100,9 @@ above_floor = Pos(0, y_up, 0) * Box(out_w, out_h, 3 * length,
 part -= (Pos(0, 0, length) * lead_in(up_void, entry_pi)) & above_floor
 
 # Pi box end stop
-part += Pos(0, y_up, 0) * Box(up_w + 2 * wall, out_h - y_up, wall, align=(Align.CENTER, Align.MIN, Align.MIN))
+end_stop =  Box(up_w + 2 * wall, out_h - y_up, pibox_stop, align=(Align.CENTER, Align.MIN, Align.MIN))
+end_stop -= Pos(5.5, 0, 0) * Box(up_w * .8, out_h * .9, 2 * pibox_stop, align=(Align.CENTER, Align.MIN, Align.CENTER))
+part += Pos(0, y_up, 0) * end_stop
 
 # rounding pretty much every edge (round fillet at the top, chamfer at the bottom since fillet at the plate prints poorly)
 edge_bed, edge_top = 0.6, 1.0
