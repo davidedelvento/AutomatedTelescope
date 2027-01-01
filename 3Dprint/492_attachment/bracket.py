@@ -17,6 +17,7 @@ pibox_stop = 2            # end stop thickness, along Z
 stop_lip_left = 8.0
 stop_lip_right = 15.0
 neck_w = 90
+top_closed = 10.0         # length of top slot left closed at the stop end
 pibox_r = 2.0
 
 # Fit
@@ -110,6 +111,10 @@ end_stop = Box(up_w + 2 * wall, stop_h, pibox_stop, align=(Align.CENTER, Align.M
 end_stop -= Pos(-up_w / 2 + stop_lip_right, 0, 0) * Box(window_w, stop_h, pibox_stop,
                                                         align=(Align.MIN, Align.MIN, Align.MIN))
 part += Pos(0, y_up, 0) * end_stop
+
+# Keep the top slot closed near the end stop (overlap covers the rounded lip tips)
+part += Pos(0, y_up + up_h, 0) * Box(up_open + 2, lip_t, top_closed,
+                                     align=(Align.CENTER, Align.MIN, Align.MIN))
 
 # rounding pretty much every edge (round fillet at the top, chamfer at the bottom since fillet at the plate prints poorly)
 edge_bed, edge_top = 0.6, 1.0
