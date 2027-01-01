@@ -37,8 +37,8 @@ What is verified, what is not, what comes next, and why. For the goal, see the [
 - Pi 5 runs headless (Raspberry Pi OS Lite). The capture/solve/correct loop runs autonomously on the Pi (in `tmux`), so
   a lost Wi-Fi link does not stop a session. Network: the Pi's own hotspot is preferred (same setup at home and on
   trips); joining the home Wi-Fi is acceptable. Ekos/INDI is not decided.
-- Passive heatsink is enough for the Pi's duty cycle; the Pi 5 is specified from 0 °C, so the cold is the concern
-  (enclosure design: insulated, lightly warmed).
+- Passive heatsink should be enough for the Pi's expected duty cycle; the Pi 5 is specified from 0 °C, so the cold could
+  be a concern. The current enclosure design is not fully vented, using the Pi waste heat to keep temperature within specs.
 - Settings are configurable and calibratable, because other drives may behave differently.
 
 ## Next (suggested order)
