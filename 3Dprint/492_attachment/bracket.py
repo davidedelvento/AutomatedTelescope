@@ -11,7 +11,11 @@ alu_r_lip = 1.0    # "top fillet" GUESS
 
 # The Pi/Pico box
 pibox_w, pibox_t = 125.0, 46.0
-pibox_stop = 2
+pibox_stop = 2            # end stop thickness, along Z
+# End stop reach, measured from the channel's side walls.
+# Left/right are as seen looking at the stop end (Z = 0), so left is +X.
+stop_lip_left = 8.0
+stop_lip_right = 15.0
 neck_w = 90
 pibox_r = 2.0
 
@@ -99,9 +103,12 @@ above_floor = Pos(0, y_up, 0) * Box(out_w, out_h, 3 * length,
                                     align=(Align.CENTER, Align.MIN, Align.CENTER))
 part -= (Pos(0, 0, length) * lead_in(up_void, entry_pi)) & above_floor
 
-# Pi box end stop
-end_stop =  Box(up_w + 2 * wall, out_h - y_up, pibox_stop, align=(Align.CENTER, Align.MIN, Align.MIN))
-end_stop -= Pos(5.5, 0, 0) * Box(up_w * .8, out_h * .9, 2 * pibox_stop, align=(Align.CENTER, Align.MIN, Align.CENTER))
+# Pi box end stop: a lip in from each side wall of the upper channel
+stop_h = out_h - y_up
+window_w = up_w - stop_lip_left - stop_lip_right
+end_stop = Box(up_w + 2 * wall, stop_h, pibox_stop, align=(Align.CENTER, Align.MIN, Align.MIN))
+end_stop -= Pos(-up_w / 2 + stop_lip_right, 0, 0) * Box(window_w, stop_h, pibox_stop,
+                                                        align=(Align.MIN, Align.MIN, Align.MIN))
 part += Pos(0, y_up, 0) * end_stop
 
 # rounding pretty much every edge (round fillet at the top, chamfer at the bottom since fillet at the plate prints poorly)
