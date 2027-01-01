@@ -54,7 +54,8 @@ Then run these with `python3 slewctl.py` from `pico/fw/`.
 4. `stop` during a move releases immediately.
 5. Start `nudge 1 30000 --no-wait`, then close the terminal: the channel must release about 2 s later.
 6. If you want use the UART, which allows you to free one USB port from the Pi (which can be used later for e.g. a USB focuser)
-   and makes for a cleaner internal cabling, you will need to test that too, see last step of next section.
+   and makes for a cleaner internal cabling, you will need to test that too. Most computers don't have UART, so you must use
+   a Raspberry Pi for this test: see last step of next section.
 7. Only then connect the mount, Dec axis first.
 
 Then calibrate `map_*` and `gap_ms` on the real drive. The default `map_*` is a guess: on the author’s wiring,
