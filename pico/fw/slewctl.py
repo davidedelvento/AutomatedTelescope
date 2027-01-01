@@ -143,7 +143,7 @@ def shell(dev):
 def main():
     ap = argparse.ArgumentParser(description="Slew controller test tool")
     ap.add_argument("-p", "--port", default="/dev/ttyACM0",
-                    help="serial device: /dev/ttyACM0 for USB, the Pi UART (see README) for the jumper link")
+                    help="serial device: /dev/ttyACM0 for USB, the Pi UART (see docs/build.md) for the jumper link")
     ap.add_argument("-b", "--baud", type=int, default=115200)
     sub = ap.add_subparsers(dest="cmd", required=True)
 

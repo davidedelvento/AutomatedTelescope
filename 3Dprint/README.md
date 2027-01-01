@@ -1,11 +1,6 @@
 # 3D-printed parts
 
-* `492_attachment/` is a parametric slide-on bracket that mounts the
-Pi/Pico enclosures on the 492 drive's aluminium box.
+- [double_box/](double_box/README.md): enclosure for the Raspberry Pi 5 and the Pico perfboard
+- [492_attachment/](492_attachment/README.md): bracket for the 492 drive box (work in progress)
 
-* `double_box/` is a parametric box to house together the Raspberry Pi 5 and
-the perfbox holding the Pico. See [double_box_info](double_box_info/README.md) for more details
-
-*  I will add other accessories (e.g. cable management parts for my mount) when I'll make them
-
-* Happy to accept PRs for other options.
+Other accessories may follow. Pull requests for other options are welcome.
