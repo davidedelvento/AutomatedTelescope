@@ -62,11 +62,14 @@ channels 1 and 2 are RA, but they default to N and S.
 
 ## 4. Raspberry Pi
 
+First, [configure the Pi](software.md#raspberry-pi). Then, on the Pi command line interface, run the following
+
 - Camera: `gphoto2 --auto-detect`, then `gphoto2 --capture-image-and-download --filename test.%C`
-- Plate solver: `astap_cli -h`, then solve any star photo. A Pi 5 takes about 3 to 10 s with a close field of view
+- Plate solver: `astap_cli -h`, then solve any star photo (which you may transfer on the Pi from somewhere).
+  A Pi 5 takes about 3 to 10 s with a close field of view
   (FOV), and 25 s or more without one. On another computer, note the command and time: if it is too slow, you may need
   to design around it.
-- Pico: `python3 slewctl.py status` from `pico/fw/`.
+- Connect to the Pico with an USB cable and see that you can use it from the Pi: `python3 slewctl.py status` from `pico/fw/`.
 
 ## Software tests
 

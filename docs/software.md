@@ -21,13 +21,16 @@ releases the outputs, and the watchdog resets the board 2 s later (by design).
 
 ## Raspberry Pi
 
-Tested target: Raspberry Pi 5 (4 GB), headless, 64-bit Raspberry Pi OS Lite. Lite also avoids a desktop file manager
-grabbing the camera.
+Tested target: Raspberry Pi 5 (the author used 4 GB which seems a sweet point between cost and performance), headless,
+64-bit Raspberry Pi OS Lite. Lite also avoids a desktop file manager grabbing the camera.
 
 ### SD card
 
 Write it with the Raspberry Pi Imager (default options). For the author, the Imager did not set up SSH and wireless
-correctly. To enable SSH and create a user by hand:
+correctly. If it does for you, great! Otherwise you can fix both problems as follows:
+
+
+####To enable SSH and create a user by hand:
 
 ```
 touch /media/$USER/bootfs/ssh
@@ -36,7 +39,7 @@ echo "pi:$(echo 'raspberry' | openssl passwd -6 -stdin)" > /media/$USER/bootfs/u
 
 This sets the password to `raspberry`: change it after the first login.
 
-Wireless:
+####Wireless:
 
 1. Connect the Pi to an ethernet device. If it is a computer, set Ethernet to "Shared to other computers" in its Network Manager (IPv4 tab).
 2. Find the Pi's IP address via the router or the computer, and ssh in.
