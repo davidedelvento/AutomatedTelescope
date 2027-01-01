@@ -1,12 +1,27 @@
 # Electronics to be built.
 
-The Pico drives four optocouplers whose outputs act as extra buttons in
+## Introduction
+
+The whole point of this project is to have a computer control a motorized mount with a hand controller
+or an autoguider port. The first step is to make sure that your mount can be driven with something
+external. To maintain electrical separation one could use relays or optocouplers. The author choose
+the latter, but the project can be easily modified to use the former. To accomplish that first step
+the author used this circuit.
+
+![single channel](../../pico/test_pico/1_first_test_optocoupler_breadboard.svg),
+
+Obviously, per se this circuit does not have any functionality, since it simply replaces one button
+from the hand controller with a switch in the breadboard. Electrically, though, the test is important,
+to verify that optocoupler, transistor and resistances are adequately chosen for your hardware. The
+values in the diagram worked fine in the author's Losmandy 492 mount drive.
+
+As a second step, one needs make sure a computer GPIO output (not a switch) can drive the whole thing, and
+to reduce the number of steps, let's also try all channels together.
+The author choose a Raspberry Pico v2 to drives four optocouplers whose outputs act as extra buttons in
 parallel with the hand controller, on the 492's HC/CCD jack (RJ-12).
 
-Diagrams:
-![single channel](../../pico/test_pico/1_first_test_optocoupler_breadboard.svg),
+This also worked fine:
 ![four channels with the Pico](../../pico/test_pico/2_four_channel_pico_optocoupler_breadboard_labeled.svg).
-![perfboard plan](plan.jpg)
 
 ## Parts
 
@@ -14,7 +29,9 @@ Diagrams:
 - 4 × 2N2222A
 - 4 × optocoupler, Lite-On LTV-816 rank C (CTR 200 to 400%); the HCPL-817 / PC817 family is pin-compatible
 - 4 × R1 1 kΩ, 4 × R2 5.1 kΩ, 4 × R3 330 Ω  (a more common 4.7 instead of 5.1 kΩ would work just fine)
-- RJ-12 cable, and an RJ-12 splitter (it must pass all six pins) to keep the hand controller connected
+- 1 × RJ-12 cable 
+- 1 or 2 × RJ-12 sockets (the second is needed to keep the hand controller connected)
+- alternatively to the second RJ-12 socket, one can use an RJ-12 splitter
 
 Most of these are available at [Sparkfun](https://www.sparkfun.com/)
 
@@ -22,13 +39,14 @@ Most of these are available at [Sparkfun](https://www.sparkfun.com/)
 
 - Pico GPIO, through R1 (1 kΩ), to the transistor base. R2 (5.1 kΩ) from base to emitter. Emitter to Pico GND.
 - Transistor collector to the optocoupler LED cathode (pin 2).
-- Pico VBUS (5 V) through R3 (330 Ω) to the LED anode (pin 1). The LED gets about 11 mA.
+- Pico VBUS or VSYS (5 V) through R3 (330 Ω) to the LED anode (pin 1). The LED gets about 11 mA. VBUS is preferable because
+  it provides slightly more voltage, however it can be used only if the Pico is powered via the USB connector.
 - Optocoupler collector (pin 4) to the channel's direction pin on the jack. The emitters (pin 3) of all four go to the jack's common pin.
 - The mount side shares no ground or supply with the Pico side; keep a physical gap on a perfboard.
 - **R2 must be 8.2 kΩ or lower.** The RP2350 has an input-mode leakage erratum (E9): a pin that was driven high and
   then released can be held near 2 V instead of falling to 0 V when the pull-down is too weak. Raspberry Pi's
-  workaround is an external pull-down of 8.2 kΩ or less. With a weaker R2 the transistor, and therefore the
-  mount's button, could stay on after a watchdog reset, which is exactly the case the Pico is there to cover.
+  workaround is an external pull-down of 8.2 kΩ or less. With a weaker R2, the transistor (and therefore the
+  mount's button) could stay on after a watchdog reset, which is exactly the case the Pico is there to prevent.
   The first version used 10 kΩ; 5.1 kΩ passed the [bench tests](../../pico/test_pico/README.md) on the author's board
   (whether a given board is affected depends on the chip stepping, which was not checked).
 - Default GPIOs are GP2 to GP5. Which channel goes to which jack pin is found by trial and set in the firmware config.
@@ -54,6 +72,21 @@ Screen a batch quickly: LED side 5 V through 1 kΩ, output side 5 V through
 about 1 kΩ, and measure the output voltage with the LED on. Rank C units read
 0.19 to 0.37 V in this test; a part near the minimum CTR reads well above 1 V.
 
+### PCB Perfboard version
+
+Once the breadboard test confirm basic functionality, one will want to build
+the circuit in a more permanent way. The author made this hand-drawn plan
+
+![perfboard plan](plan.jpg)
+
+and soldered on a 50 × 70 mm perfboard with 18 × 24 perforations as shown in these
+pictures.
+
+| Pico on the perfboard, alone | Pico on the perfboard, next to the Raspberry Pi 5 |
+|---|---|
+| ![Pico on the perfboard](perfboard.jpg) | ![Next to the Raspberry Pi 5](both.jpg) |
+
+
 ## The 492 drive
 
 Each hand controller button is a plain switch between its own pin and a shared
@@ -74,10 +107,6 @@ With a splitter, the hand controller and the optocouplers work in parallel. If
 the hand controller holds one direction while the Pico holds the opposite one, the
 drive sees a fast slew. An optional toggle switch in the +5 V feed to the four R3
 resistors disables all remote moves and lets the hand controller take over.
-
-| Pico on the perfboard, alone | Pico on the perfboard, next to the Raspberry Pi 5 |
-|---|---|
-| ![Pico on the perfboard](perfboard.jpg) | ![Next to the Raspberry Pi 5](both.jpg) |
 
 ## Connection to the Pi (USB or UART)
 

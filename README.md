@@ -2,12 +2,31 @@
 
 ## What it is
 
+With cold winters (and satellite streaks) doing long-exposure astrophotography
+is becoming a challenge. Short exposure stacking in tools like [Siril](https://siril.org/)
+help but the author desired more. In particular, he wanted autoguiding and
+other automation to be able to stay warm during most of the imaging.
+
+### In more details
+
 This repository is about building an inexpensive, DIY
-remote-controlled, semi-automated astrophotography on a motorized but non-GoTo equatorial mount,
+remote-controlled, semi-automated **astrophotography** on a motorized but
+non-GoTo equatorial mount,
 so imaging can be run from indoors on cold nights. It is designed for the
-**Losmandy GM8 with the 492 drive**, and can be adapted to other motorized
+*Losmandy GM8 with the 492 drive*, but can be adapted to other motorized
 mounts that accept direction commands as button (contact) closures, on a hand
 controller or autoguider port.
+
+Polar alignment is redone each night and is inaccurate, so there will be
+relatively short exposures, many frames, to be stacked in Siril, recentered
+as needed with plate solving.
+
+### Who is this for?
+
+People who enjoy building things (both hardware and software), automating
+as much as possible of the repetitive part of imaging, and take delight
+in the end results (both of what they put together, and the beauty of
+the resulting images)
 
 ## How it is achieved
 
@@ -26,8 +45,10 @@ preventing the telescope from slewing at its faster rate on a computer freeze.
 
 This is not a "proper" GoTo system. The mount has no encoders or limit switches, and its
 fastest slew is about 0.1°/s, so crossing the sky takes many minutes. It is
-meant for centering and small moves. An imaging device is required, and for now
-the author uses a Nikon digital camera.
+meant for centering and small moves. An imaging device is required, but people
+interested in astrophotography have that! A separate autoguiding imaging device
+is not needed. For now the author uses a Nikon digital camera, but anything supported
+by `gphoto2` will work.
 
 ```
 camera  -->  Raspberry Pi     -->  Raspberry Pico          -optocouplers->  mount drive
@@ -40,14 +61,13 @@ camera  -->  Raspberry Pi     -->  Raspberry Pico          -optocouplers->  moun
 Work in progress.
 
 - Done: circuit, perfboard/PCB, bench tests,
-  Pico firmware v0.1 (not fully validated yet on the mount), Pi setup notes,
-  design of the 3D-printed bracket.
+  Pico firmware (not fully validated yet on the mount), Pi setup notes, design and print of the Pi + perfboard
+  + Pico enclosure, design of the 3D-printed bracket.
 - Done (checked with fake tools, not yet on the telescopes): Pi-side tools for capture, plate solving with an
   uncertain field of view, and Pi health monitoring (`pi/`), with tests (`tests/`).
-- Planned: host-side calibration (speeds, fast-slew gap, channel mapping) and
-  the plate-solve control loop; possibly an INDI/Ekos driver;
-  perfboard enclosure; remote focuser. See the roadmap in
-  [docs/handoff](docs/handoff/0_slew_controller_gm8_492.md).
+- WIP: host-side calibration (speeds, fast-slew gap, channel mapping) and
+  the plate-solve control loop. Possibly an INDI/Ekos driver.
+- Planned: Remote focuser
 
 ## Getting started
 
