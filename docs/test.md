@@ -53,8 +53,8 @@ Then run these with `python3 slewctl.py` from `pico/fw/`.
 3. `slew N 3000 200`: channel 1 low, 200 ms later channel 2 low too, both release together after 3 s.
 4. `stop` during a move releases immediately.
 5. Start `nudge 1 30000 --no-wait`, then close the terminal: the channel must release about 2 s later.
-6. If you use the UART, add `-p /dev/ttyAMA0` and repeat steps 1, 4 and 5; `status` should show `link=uart uart=ok`. Then
-   unplug the TX or RX jumper in the middle of a long `nudge`: the channel must release about 2 s later.
+6. If you want use the UART, which allows you to free one USB port from the Pi (which can be used later for e.g. a USB focuser)
+   and makes for a cleaner internal cabling, you will need to test that too, see last step of next section.
 7. Only then connect the mount, Dec axis first.
 
 Then calibrate `map_*` and `gap_ms` on the real drive. The default `map_*` is a guess: on the author’s wiring,
@@ -64,12 +64,18 @@ channels 1 and 2 are RA, but they default to N and S.
 
 First, [configure the Pi](software.md#raspberry-pi). Then, on the Pi command line interface, run the following
 
-- Camera: `gphoto2 --auto-detect`, then `gphoto2 --capture-image-and-download --filename test.%C`
-- Plate solver: `astap_cli -h`, then solve any star photo (which you may transfer on the Pi from somewhere).
+1. Camera: `gphoto2 --auto-detect`, then `gphoto2 --capture-image-and-download --filename test.%C`
+2. Plate solver: `astap_cli -h`, then solve any star photo (which you may transfer on the Pi from somewhere).
   A Pi 5 takes about 3 to 10 s with a close field of view
   (FOV), and 25 s or more without one. On another computer, note the command and time: if it is too slow, you may need
   to design around it.
-- Connect to the Pico with an USB cable and see that you can use it from the Pi: `python3 slewctl.py status` from `pico/fw/`.
+3. Connect to the Pico with an USB cable and see that you can use it from the Pi: `python3 slewctl.py status` from `pico/fw/`.
+4. If you don't want to use the UART, you can ignore this step. Otherwise,
+   first **disconnect the USB cable linking the Pico from the Pi**. Then, connect the power
+   and UART jumpers as described in the [wiring section](hardware.md#wiring-the-pico-to-the-pi). At that point, re-run
+   the [test from above](test.md#3-firmware-first-run) adding `-p /dev/ttyAMA0` to the `python` command, namely doing
+   `python3 slewctl.py -p /dev/ttyAMA0 status` (then `nudge`, `slew` etc). The `status` should show `link=uart uart=ok`.
+   To simulate a failure unplug the TX or RX jumper in the middle of a long `nudge`: the channel must release about 2 s later.
 
 ## Software tests
 
