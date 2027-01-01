@@ -71,15 +71,19 @@ Details are in [STATUS](docs/STATUS.md).
 
 ## Documentation
 
+To build one, read in this order. Start the [breadboard tests](docs/test.md) before soldering.
+
 | Read | To |
 |---|---|
-| [Build](docs/build.md) | make the electronics, set up the Pico and Pi, print the parts, adapt to another mount |
-| [Test](docs/test.md) | check everything before connecting the mount |
+| [Electronics](docs/hardware.md) | choose parts, build the circuit, wire it, adapt to another mount |
+| [Tests](docs/test.md) | check each stage, before connecting the mount |
+| [Software](docs/software.md) | set up the Pico and the Raspberry Pi |
+| [Enclosure](docs/enclosure.md) | print the case and bracket |
 | [Use](docs/use.md) | run a session, **including safety** |
-| [Reference](docs/reference.md) | look up the serial protocol and settings |
-| [Status](docs/STATUS.md) | see what works, what is planned and why |
 
-Code is in [pico/](pico/README.md), [pi/](pi/README.md) and [tests/](tests/README.md); printed parts are in [3Dprint/](3Dprint/README.md).
+Also: [Reference](docs/reference.md) (drive behavior, protocol, settings) and [Status](docs/STATUS.md) (what works and
+what is planned). Code is in [pico/](pico/README.md), [pi/](pi/README.md) and [tests/](tests/README.md); printed parts
+are in [3Dprint/](3Dprint/README.md).
 
 ## License
 

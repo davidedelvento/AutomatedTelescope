@@ -1,6 +1,18 @@
 # Reference
 
-[Links](#the-two-links) · [Config keys](#defaults-all-changeable-with-set-stored-in-flash) · [Protocol](#protocol) · [Safety](#safety-behaviour) · [Field of view](#field-of-view-and-solve-times)
+[492 drive](#the-492-drive) · [Links](#the-two-links) · [Protocol](#protocol) · [Settings](#settings) · [Safety](#safety-behaviour) · [Solving](#field-of-view-and-solve-times)
+
+## The 492 drive
+
+Each hand controller button is a plain switch between its own pin and a shared
+common pin. The lines idle at +1.6 V (relative to common) and sink about 3.5 mA
+when shorted. Measured behavior, which differs from the manual in places:
+
+- **One direction pressed:** moves at the speed set by the G/S button on the drive box. It resets to 0.3x sidereal at every power-up.
+- **Fast slew:** press one direction, then immediately the opposite one. The mount moves in the first direction, fast (about 0.1°/s). Pressing B then A moves in direction B. It engages instantly and ignores the G/S setting.
+- **Releasing one of the two buttons first:** the mount keeps its direction but drops to the G/S speed. Release both at the same instant.
+- **Axes:** only one axis moves at a time; pressing both axes stops both or accepts only the first.
+- RA east and west rates differ slightly because tracking adds to or subtracts from the motion.
 
 ## The two links
 
@@ -11,22 +23,7 @@ USB and the UART work at the same time; use whichever suits you. Programming is 
 - While a move runs, the host-silence timer watches the link that started it. Keep-alives on the other link do not count.
 - Anything that arrives on either link during the 3 s boot window is thrown away, so a command sent while booting
   is never executed late.
-- Wiring, power and Pi-side setup: [build.md](build.md#connection-to-the-pi-usb-or-uart).
-  The UART is 3.3 V only, 115200 baud, 8N1, on GP16 (TX, pin 21) and GP17 (RX, pin 22) by default.
-
-## Defaults (all changeable with `SET`, stored in flash)
-
-| key | default | meaning |
-|---|---|---|
-| `pin_1`..`pin_4` | 2, 3, 4, 5 | GPIO of channel 1-4 |
-| `map_N/S/E/W` | 1, 2, 3, 4 | channel for each direction (**guess: calibrate**) |
-| `pairs` | `NS,EW` | opposite pairs (= axes) |
-| `gap_ms` | 50 | gap between the two presses in SLEW (**guess: calibrate**) |
-| `max_ms` | 60000 | longest single command (1000..300000) |
-| `host_timeout_ms` | 2000 | stop a move if no line arrives on its link for this long; 0 = off |
-| `uart_id` | 0 | hardware UART for the Pi link; -1 turns it off (applies after `REBOOT`) |
-| `uart_tx`, `uart_rx` | 16, 17 | GPIOs of the UART; must differ from each other and from the channel pins (after `REBOOT`) |
-| `uart_baud` | 115200 | (after `REBOOT`) |
+- UART settings: 3.3 V, 115200 baud, 8N1, GP16 (TX) and GP17 (RX). [Wiring](hardware.md#wiring-the-pico-to-the-pi).
 
 ## Protocol
 
@@ -47,6 +44,22 @@ Moves also send `DONE <reason> elapsed_us=<n>` when they end
 Error codes: `BADCMD BADARG RANGE BUSY NOCFG FLASH INTERNAL`.
 
 While moving, **send a line (e.g. `PING`) at least every ~1 s**; `slewctl.py` does it for you.
+
+## Settings
+
+All can be changed with `SET` and are stored in flash.
+
+| key | default | meaning |
+|---|---|---|
+| `pin_1`..`pin_4` | 2, 3, 4, 5 | GPIO of channel 1-4 |
+| `map_N/S/E/W` | 1, 2, 3, 4 | channel for each direction (**guess: calibrate**) |
+| `pairs` | `NS,EW` | opposite pairs (= axes) |
+| `gap_ms` | 50 | gap between the two presses in SLEW (**guess: calibrate**) |
+| `max_ms` | 60000 | longest single command (1000..300000) |
+| `host_timeout_ms` | 2000 | stop a move if no line arrives on its link for this long; 0 = off |
+| `uart_id` | 0 | hardware UART for the Pi link; -1 turns it off (applies after `REBOOT`) |
+| `uart_tx`, `uart_rx` | 16, 17 | GPIOs of the UART; must differ from each other and from the channel pins (after `REBOOT`) |
+| `uart_baud` | 115200 | (after `REBOOT`) |
 
 ## Safety behaviour
 

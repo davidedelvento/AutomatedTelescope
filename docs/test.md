@@ -1,30 +1,32 @@
-# Test
+# Tests
 
-[Circuit](#bench-tests-for-the-circuit) · [Firmware](#firmware-first-run) · [Pi](#raspberry-pi-checks) · [Software](#software-tests)
+Run them in this order. Steps 1 and 2 use a breadboard, before you solder anything. Step 1 needs the mount; **after it,
+keep the RJ-12 cable to the mount unplugged** until step 3 is done.
 
-## Bench tests for the circuit
+[One channel](#1-one-channel-with-a-switch) · [Four channels](#2-four-channels-with-the-pico) · [Firmware](#3-firmware-first-run) · [Pi](#4-raspberry-pi) · [Software](#software-tests)
 
-Checks the four optocoupler channels with a multimeter before the mount is
-connected. Keep the RJ-12 cable to the mount **unplugged** for all of them.
-Diagrams: [single channel](images/1_first_test_optocoupler_breadboard.svg),
-[four channels with the Pico](images/2_four_channel_pico_optocoupler_breadboard_labeled.svg).
+## 1. One channel with a switch
 
-`E9` in the test names refers to RP2350 erratum E9: a pin driven high and then
-released can stay latched high. The external pull-down (R2) is what prevents
-the transistor from being held on.
+A switch stands in for the computer and the optocoupler for one hand-controller button. This checks that the
+optocoupler, transistor and resistors suit your mount. Connect only one direction pin and the common pin of the
+mount, with the motors unloaded.
 
-### Equipment
+![single channel](images/1_first_test_optocoupler_breadboard.svg)
 
-- A manual multimeter on DC volts (2 V or 20 V range). Auto-selecting meters may switch to resistance mode near 0 V, which is exactly the range being measured.
-- Probe between the transistor base and Pico GND. If readings wander, suspect breadboard contact or an unterminated probe lead. Anything steady under about 0.1 V counts as "low".
+To screen a batch of optocouplers, drive the LED with 5 V through 1 kΩ, feed the output with 5 V through about 1 kΩ,
+and measure the output with the LED on. Rank C parts read 0.19 to 0.37 V; a part near the minimum CTR reads well above 1 V.
 
-### Setup
+## 2. Four channels with the Pico
 
-1. Install MicroPython for the Pico 2 (RPI_PICO2 build, micropython.org) and `pip install mpremote`.
-2. From `pico/test_pico/`, copy the script, **not as `main.py`**, because the board must stay idle after a watchdog reset:
-   `mpremote cp bench_test.py :`
+![four channels with the Pico](images/2_four_channel_pico_optocoupler_breadboard_labeled.svg)
 
-### Tests (repeat for channels 1 to 4)
+Use a manual multimeter on DC volts; auto-ranging meters may switch to resistance mode near 0 V. Measure against Pico
+GND. Below about 0.1 V counts as low. If readings wander, suspect a breadboard contact or a floating probe.
+
+Install MicroPython and `mpremote` ([steps 1 and 2](software.md#pico-firmware)). Then, from `pico/test_pico/`, run
+`mpremote cp bench_test.py :` (**not as `main.py`**: the board must stay idle after a watchdog reset).
+
+Repeat for channels 1 to 4:
 
 1. **Sanity check:** `mpremote exec "import bench_test as b; b.drive(1, 15)"`
    While the pin is high, the base reads about 0.6 to 0.8 V and optocoupler pin 2 about 0.1 to 0.3 V. After the 15 s, pin 2 goes to about 5 V.
@@ -39,30 +41,30 @@ the transistor from being held on.
 
    Run this 3 times per channel, taking the meter reading before the next command. Afterwards `b.status()` confirms the board came back from a watchdog reset, but it reconfigures the pins, so measure first.
 
-## Firmware first run
+## 3. Firmware first run
 
-Keep the RJ-12 cable disconnected. Run the commands with `python3 slewctl.py` from `pico/fw/`.
+Install the [firmware](software.md#pico-firmware), then run these with `python3 slewctl.py` from `pico/fw/`.
 
 1. `status` -> `OK ... state=idle outputs=0000`.
-2. `nudge 1 5000` with the multimeter on optocoupler pin 2 of channel 1: low (about 0.1-0.4 V) for 5 s, then back to about 4.2 V. Repeat for 2-4.
+2. `nudge 1 5000` with the multimeter on optocoupler pin 2 of channel 1: low (about 0.1-0.4 V) for 5 s, then back above 4 V. Repeat for 2-4.
 3. `slew N 3000 200`: channel 1 low, 200 ms later channel 2 low too, both release together after 3 s.
 4. `stop` during a move releases immediately.
 5. Start `nudge 1 30000 --no-wait`, then close the terminal: the channel must release about 2 s later.
-6. Over the jumpers: `python3 slewctl.py -p /dev/ttyAMA0 status` should show `link=uart uart=ok`. Repeat steps 4 and 5
-   over the UART. Then unplug the TX or RX jumper in the middle of a long `nudge`: the channel must release about
-   2 s later.
+6. If you use the UART, add `-p /dev/ttyAMA0` and repeat steps 1, 4 and 5; `status` should show `link=uart uart=ok`. Then
+   unplug the TX or RX jumper in the middle of a long `nudge`: the channel must release about 2 s later.
 7. Only then connect the mount, Dec axis first.
 
-Then calibrate `map_*` and `gap_ms` on the real drive. The default `map_*` is a guess: on the author’s wiring, channels 1 and 2 are RA, although they default to N and S.
+Then calibrate `map_*` and `gap_ms` on the real drive. The default `map_*` is a guess: on the author’s wiring,
+channels 1 and 2 are RA, but they default to N and S.
 
-## Raspberry Pi checks
+## 4. Raspberry Pi
 
 - Camera: `gphoto2 --auto-detect`, then `gphoto2 --capture-image-and-download --filename test.%C`
-- Plate solver: `astap_cli -h`, then solve any existing star photo. On the Raspberry Pi 5, preliminary tests indicate plate solving in about 3 to 10 seconds
-  if a close-enough FOV is provided, or 25+ seconds if it is not (the design takes this into account). If you use a different board, note the command that
-  worked and how long it took, since if it's too slow you may need to design around it.
-- Pico: plug it in and run `python3 slewctl.py status` from `pico/fw/`.
+- Plate solver: `astap_cli -h`, then solve any star photo. A Pi 5 takes about 3 to 10 s with a close field of view
+  (FOV), and 25 s or more without one. On another computer, note the command and time: if it is too slow, you may need
+  to design around it.
+- Pico: `python3 slewctl.py status` from `pico/fw/`.
 
 ## Software tests
 
-No hardware needed: run `tests/run_all.sh`. See [tests/](../tests/README.md).
+These need no hardware: run `tests/run_all.sh` ([details](../tests/README.md)).

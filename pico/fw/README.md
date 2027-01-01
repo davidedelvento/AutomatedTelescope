@@ -3,4 +3,4 @@
 MicroPython firmware that presses the drive’s buttons on command (`main.py`, `slew.py`), over USB or UART, plus the
 `slewctl.py` test tool.
 
-[Install](../../docs/build.md#pico-firmware) · [First run](../../docs/test.md#firmware-first-run) · [Protocol and settings](../../docs/reference.md)
+[Install](../../docs/software.md#pico-firmware) · [First run](../../docs/test.md#3-firmware-first-run) · [Protocol and settings](../../docs/reference.md)

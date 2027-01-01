@@ -1,7 +1,8 @@
 # Use
 
 The automated plate-solve loop is not written yet (see [STATUS.md](STATUS.md)). This is what works today,
-which obviously is not yet fully automated as the final goal of this project.
+short of the full automation
+that is the project’s goal.
 
 ## Safety
 
@@ -12,7 +13,7 @@ mount during first runs, and keep the firmware's `max_ms` limit low.
 
 1. Polar align.
 2. Set the [G/S speed](#gs-speed) on the drive box.
-3. Check the Pico link: `python3 slewctl.py status` from `pico/fw/` (add `-p /dev/ttyAMA0` for the UART).
+3. Check the Pico link: `python3 slewctl.py status` from `pico/fw/` (add `-p /dev/ttyAMA0` for the [UART](software.md#uart-link)).
 4. Check the camera: `gphoto2 --auto-detect`.
 
 ## G/S speed
@@ -30,10 +31,8 @@ barlow lens). The drive resets to 0.3x at every power-up, so this must be repeat
 For calibration solves, shoot JPEG (Large, Fine) with gphoto2, which ASTAP handles. Keep NEF for the imaging runs;
 `astap_cli` does not read NEF.
 
-At time of writing,
-the author’s optics are a 102 mm f/7 refractor (main), a 203 mm f/4.5 Newtonian and 28 to 250 mm lenses for a
-piggyback camera, with a Nikon D5500. These will probably change, and the project should work just fine
-with different gear.
+At the time of writing, the author’s optics are a 102 mm f/7 refractor (main), a 203 mm f/4.5 Newtonian and 28 to 250 mm lenses for a
+piggyback camera, with a Nikon D5500. These will probably change; other gear should work just as well.
 
 Plain-Python (standard library only) tools that run on the Pi, or on any computer with `gphoto2` and `astap_cli`.
 Copy `slewcal.example.json` to `slewcal.json` and edit it (sensor size, camera settings, one entry per optical setup);
