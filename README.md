@@ -2,10 +2,13 @@
 
 ## What it is
 
-With cold winters (and satellite streaks) doing long-exposure astrophotography
-is becoming a challenge. Short exposure stacking in tools like [Siril](https://siril.org/)
-help but the author desired more. In particular, he wanted autoguiding and
-other automation to be able to stay warm during most of the imaging.
+Doing long-exposure astrophotography in cold winter can be a challenge for
+people like the author with bad tolerance for low temperatures.
+Accurate polar alignment, autoguide and
+short exposure stacking in tools like [Siril](https://siril.org/)
+help, but the author desired more. In particular, he wanted autoguiding
+without too much additional equipment and additional
+automation to be able to stay warm during most of the imaging.
 
 ### In more details
 
@@ -30,9 +33,9 @@ the resulting images)
 
 ## How it is achieved
 
-A small computer at the telescope (a Raspberry Pi 5) takes the pictures
-(with gphoto2 connecting to a camera), plate solves them (with ASTAP) and,
-through a Raspberry Pi Pico wired to
+A small computer at the telescope (a Raspberry Pi 5 or a NUC) takes the pictures
+(with gphoto2 connecting to a camera), plate solves them (with ASTAP or
+StellarSolver) and, through a Raspberry Pi Pico wired to
 the mount with four optocouplers, "presses" the mount's direction buttons for
 timed intervals, basically providing some sort of auto-guide and some sort of
 GoTo. The loop "solve, compute the position offset, send a timed pulse, solve again"
