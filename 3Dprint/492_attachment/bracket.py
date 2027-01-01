@@ -18,8 +18,9 @@ stop_lip_left = 15.0
 stop_lip_right = 8.0
 # Extra stop tabs running from the left lip toward the right one
 stop_tab_len = 55.0 - stop_lip_left       # along X, measured from the left lip's inner edge
-stop_tab_top = 7.0                        # reach down from the upper channel's ceiling
-stop_tab_bottom = 18.0                    # reach up from the upper channel's floor (the web)
+stop_tab_top = 7.0        # reach down from the upper channel's ceiling
+stop_tab_bottom = 18.0    # reach up from the upper channel's floor (the web)
+stop_r = 8.0              # corner radius of the end stop's outline
 neck_w = 90
 top_closed = 10.0         # length of top slot left closed at the stop end
 pibox_r = 2.0
@@ -108,17 +109,28 @@ above_floor = Pos(0, y_up, 0) * Box(out_w, out_h, 3 * length,
                                     align=(Align.CENTER, Align.MIN, Align.CENTER))
 part -= (Pos(0, 0, length) * lead_in(up_void, entry_pi)) & above_floor
 
-# Pi box end stop: a lip in from each side wall of the upper channel
+# Pi box end stop: a lip in from each side wall, plus two tabs off the left lip.
+# The window is drawn in 2D so that all of its corners can be rounded.
 stop_h = out_h - y_up
 window_w = up_w - stop_lip_left - stop_lip_right
-end_stop = Box(up_w + 2 * wall, stop_h, pibox_stop, align=(Align.CENTER, Align.MIN, Align.MIN))
-end_stop -= Pos(-up_w / 2 + stop_lip_right, 0, 0) * Box(window_w, stop_h, pibox_stop,
-                                                        align=(Align.MIN, Align.MIN, Align.MIN))
 tab_x = up_w / 2 - stop_lip_left    # inner edge of the left (+X) lip
-end_stop += Pos(tab_x, 0, 0) * Box(stop_tab_len, stop_tab_bottom, pibox_stop,
-                                   align=(Align.MAX, Align.MIN, Align.MIN))
-end_stop += Pos(tab_x, up_h, 0) * Box(stop_tab_len, stop_tab_top, pibox_stop,
-                                      align=(Align.MAX, Align.MAX, Align.MIN))
+tip_x = tab_x - stop_tab_len        # free end of both tabs
+
+window = Pos(-up_w / 2 + stop_lip_right, 0) * Rectangle(window_w, up_h, align=(Align.MIN, Align.MIN))
+window -= Pos(tab_x, 0) * Rectangle(stop_tab_len, stop_tab_bottom, align=(Align.MAX, Align.MIN))
+window -= Pos(tab_x, up_h) * Rectangle(stop_tab_len, stop_tab_top, align=(Align.MAX, Align.MAX))
+
+# The top tab's end is short, so its two corners get a smaller radius
+top_tip = window.vertices().filter_by(
+    lambda v: isclose(v.X, tip_x, abs_tol=1e-3) and v.Y > up_h - stop_tab_top - 1e-3)
+rest = window.vertices().filter_by(lambda v: v not in top_tip)
+window = fillet(rest, stop_r)
+top_tip = window.vertices().filter_by(
+    lambda v: isclose(v.X, tip_x, abs_tol=1e-3) and v.Y > up_h - stop_tab_top - 1e-3)
+window = fillet(top_tip, min(stop_r, stop_tab_top / 2 - 0.1))
+
+end_stop = Box(up_w + 2 * wall, stop_h, pibox_stop, align=(Align.CENTER, Align.MIN, Align.MIN))
+end_stop -= extrude(window, amount=pibox_stop)
 part += Pos(0, y_up, 0) * end_stop
 
 # Keep the top slot closed near the end stop (overlap covers the rounded lip tips)
