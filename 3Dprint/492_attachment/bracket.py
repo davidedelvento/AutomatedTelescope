@@ -14,8 +14,8 @@ pibox_w, pibox_t = 125.0, 46.0
 pibox_stop = 2            # end stop thickness, along Z
 # End stop reach, measured from the channel's side walls.
 # Left/right are as seen looking at the stop end (Z = 0), so left is +X.
-stop_lip_left = 8.0
-stop_lip_right = 15.0
+stop_lip_left = 15.0
+stop_lip_right = 8.0
 neck_w = 90
 top_closed = 10.0         # length of top slot left closed at the stop end
 pibox_r = 2.0
