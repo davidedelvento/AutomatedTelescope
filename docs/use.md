@@ -28,8 +28,10 @@ Set it by hand on the drive box: **4x** sidereal, or slower with a barlow. The d
 For calibration solves, shoot JPEG (Large, Fine) with gphoto2, which ASTAP handles. Keep NEF for the imaging runs;
 `astap_cli` does not read NEF.
 
-The author’s optics are a 102 mm f/7 refractor (main), a 203 mm f/4.5 Newtonian and 28 to 250 mm lenses for a
-piggyback camera, with a Nikon D5500.
+At time of writing,
+the author’s optics are a 102 mm f/7 refractor (main), a 203 mm f/4.5 Newtonian and 28 to 250 mm lenses for a
+piggyback camera, with a Nikon D5500. These will probably change, and the project should work just fine
+with different gear.
 
 Plain-Python (standard library only) tools that run on the Pi, or on any computer with `gphoto2` and `astap_cli`.
 Copy `slewcal.example.json` to `slewcal.json` and edit it (sensor size, camera settings, one entry per optical setup);
