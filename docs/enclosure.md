@@ -17,10 +17,10 @@ A two-part 3D-printed case holding a Raspberry Pi 5 next to a 50 × 70 mm perfbo
 - **Captive nuts:** the lid screws into M2.5 nuts, not into plastic, and nothing sticks out of the walls.
 - **No supports:** print the box floor-down and the lid top-down.
 - **Passive cooling:** made for a Pi with a large heat sink under light load. The lid has no vents, but there are plenty of other
-  places for air to enter. The plan is to use it in freezing and sub-freezing temperatures, so it should not be a problem anyway.
-  In fact, the opposite could be a problem since the Pi 5 is not specced to function correctly below freezing. The plan is to
-  monitor the temperatures and either reprint the lid with large vents if the Pi overheats, or include something to loosely close
-  the box openings from the bracket.
+  places for air to enter.
+  In freezing weather, overheating should be unlikely. Cold may be the bigger risk, since the Pi 5 is specified from 0 °C.
+  The plan is to monitor the temperature with `pi/sysmon.py`, then add large vents to the lid if it runs hot, or loosely
+  close the openings from the bracket if it runs cold (or possibly allow both with some mechanical design)
 
 ### Printing
 
