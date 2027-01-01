@@ -110,6 +110,7 @@ above_floor = Pos(0, y_up, 0) * Box(out_w, out_h, 3 * length,
 part -= (Pos(0, 0, length) * lead_in(up_void, entry_pi)) & above_floor
 
 edge_bed, edge_top = 0.6, 1.0    # bed-side chamfer, top-side fillet
+root_r = 1.0                     # fillet where the end stop joins the channel
 
 def window_edges(shape, z, y0):
     """Edges of the end stop's window in the plane at height z, with its floor at y0."""
@@ -160,6 +161,16 @@ part &= envelope
 
 # Chamfer the window on the bed face, once the stop and the closed top are one solid
 part = chamfer(window_edges(part, 0, y_up), edge_bed)
+
+# Fillet the root of the end stop, where its inner face meets the channel (strength).
+# Kept small so that the Pi box still seats against the stop. Filleting the finished part
+# fails, so take the sliver left by rounding the end of a channel-shaped plug.
+plug = Pos(0, 0, pibox_stop) * extrude(cavity(up_w, up_h, y_up, pibox_r, pibox_r), amount=3 * root_r)
+root = plug - fillet(plug.faces().sort_by(Axis.Z)[0].edges(), root_r)
+# none over the window, including the rounding of its edges
+clear_of = Pos(0, y_up) * offset(window, amount=edge_top)
+root -= Pos(0, 0, pibox_stop) * extrude(clear_of, amount=3 * root_r)
+part += root
 
 # Interlock section (to be carved out of the main bracket and added to the C-plate)
 interlock = Box(cplate_wid, web / 2, il_len, align=(Align.CENTER, Align.MIN, Align.MIN))
