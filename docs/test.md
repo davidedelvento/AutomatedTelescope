@@ -45,7 +45,7 @@ Repeat for channels 1 to 4:
 
 ## 3. Firmware first run
 
-You have already installed the [firmware](software.md#pico-firmware) from the previous test, if not go back to that step.
+If you have not already installed the firmware ([step 3](software.md#pico-firmware)) for the previous test, do it now.
 Then run these with `python3 slewctl.py` from `pico/fw/`.
 
 1. `status` -> `OK ... state=idle outputs=0000` (sometimes the very first try fails but subsequent ones succeed).
@@ -71,9 +71,10 @@ First, [configure the Pi](software.md#raspberry-pi). Then, on the Pi command lin
   (FOV), and 25 s or more without one. On another computer, note the command and time: if it is too slow, you may need
   to design around it.
 3. Connect to the Pico with an USB cable and see that you can use it from the Pi: `python3 slewctl.py status` from `pico/fw/`.
-4. If you don't want to use the UART, you can ignore this step. Otherwise,
-   first **disconnect the USB cable linking the Pico from the Pi**. Then, connect the power
-   and UART jumpers as described in the [wiring section](hardware.md#wiring-the-pico-to-the-pi). At that point, re-run
+4. If you don't want to use the UART, you can ignore this step. Otherwise, disconnect the mount, shut off the Pi then
+   **disconnect the USB cable linking the Pico from the Pi**. At that point, connect the Pi with the Pico, using power
+   and UART jumpers as described in the [wiring section](hardware.md#wiring-the-pico-to-the-pi). Make sure to also
+   set up the serial port on the Pi as described at the previous link. Next, re-run
    the [test from above](test.md#3-firmware-first-run) adding `-p /dev/ttyAMA0` to the `python` command, namely doing
    `python3 slewctl.py -p /dev/ttyAMA0 status` (then `nudge`, `slew` etc). The `status` should show `link=uart uart=ok`.
    To simulate a failure unplug the TX or RX jumper in the middle of a long `nudge`: the channel must release about 2 s later.
