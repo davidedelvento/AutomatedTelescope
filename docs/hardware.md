@@ -72,19 +72,23 @@ disables all remote moves.
 
 ## Wiring the Pico to the Pi
 
-Use either a USB cable or three UART jumpers (about 8 cm is fine). The UART has **not been tried on hardware yet**.
-Both boards use 3.3 V logic: **never connect 5 V to a Pico data pin.**
+Use either a USB cable (data and power) or four jumpers: power, ground and two UART lines (about 8 cm is fine). The UART
+has **not been tried on hardware yet**.
 
 | Pico 2 | Pi 5 40-pin header |
 |---|---|
+| VSYS (pin 39) | 5 V (pin 2 or 4) |
+| GND (e.g. pin 23) | GND (e.g. pin 6) |
 | GP16 (pin 21), TX | GPIO15, RXD (pin 10) |
 | GP17 (pin 22), RX | GPIO14, TXD (pin 8) |
-| GND (e.g. pin 23) | GND (e.g. pin 6) |
+
+The data pins use 3.3 V: **never connect 5 V to one.**
 
 **Power.** A 3-way jumper on the perfboard selects USB or UART operation (VBUS or VSYS). VBUS has 5 V only while USB is
-plugged in, so without USB, feed the Pico on **VSYS** (pin 39) and take the R3 supply from VSYS too. If the Pi’s 5 V can
-reach VSYS while USB is also plugged in, the Pico datasheet calls for a series Schottky diode on that feed. VSYS gives a
-little less LED current than VBUS: check that it stays well above 3.5 mA.
+plugged in, so with jumpers the R3 supply must come from VSYS too. If a USB cable may be plugged in while the Pi’s 5 V
+is connected to VSYS, put a Schottky diode in that wire (anode to the Pi, stripe to VSYS), as the Pico datasheet advises.
+Otherwise USB can feed power back into the Pi. VSYS gives a little less LED current than VBUS: check that it stays well
+above 3.5 mA.
 
 Then set up the [serial port on the Pi](software.md#uart-link).
 
