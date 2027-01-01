@@ -30,7 +30,7 @@ Write it with the Raspberry Pi Imager (default options). For the author, the Ima
 correctly. If it does for you, great! Otherwise you can fix both problems as follows:
 
 
-####To enable SSH and create a user by hand:
+#### To enable SSH and create a user by hand:
 
 ```
 touch /media/$USER/bootfs/ssh
@@ -39,7 +39,7 @@ echo "pi:$(echo 'raspberry' | openssl passwd -6 -stdin)" > /media/$USER/bootfs/u
 
 This sets the password to `raspberry`: change it after the first login.
 
-####Wireless:
+#### Wireless:
 
 1. Connect the Pi to an ethernet device. If it is a computer, set Ethernet to "Shared to other computers" in its Network Manager (IPv4 tab).
 2. Find the Pi's IP address via the router or the computer, and ssh in.
