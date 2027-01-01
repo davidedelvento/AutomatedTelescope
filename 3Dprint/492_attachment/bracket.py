@@ -109,6 +109,18 @@ above_floor = Pos(0, y_up, 0) * Box(out_w, out_h, 3 * length,
                                     align=(Align.CENTER, Align.MIN, Align.CENTER))
 part -= (Pos(0, 0, length) * lead_in(up_void, entry_pi)) & above_floor
 
+edge_bed, edge_top = 0.6, 1.0    # bed-side chamfer, top-side fillet
+
+def window_edges(shape, z, y0):
+    """Edges of the end stop's window in the plane at height z, with its floor at y0."""
+    x0, x1 = -up_w / 2 + stop_lip_right, up_w / 2 - stop_lip_left
+    def inside(e):
+        b = e.bounding_box()
+        return (isclose(b.min.Z, z, abs_tol=1e-3) and isclose(b.max.Z, z, abs_tol=1e-3)
+                and b.min.X > x0 - 1e-3 and b.max.X < x1 + 1e-3
+                and b.min.Y > y0 - 1e-3 and b.max.Y < y0 + up_h + 1e-3)
+    return shape.edges().filter_by(inside)
+
 # Pi box end stop: a lip in from each side wall, plus two tabs off the left lip.
 # The window is drawn in 2D so that all of its corners can be rounded.
 stop_h = out_h - y_up
@@ -131,6 +143,8 @@ window = fillet(top_tip, min(stop_r, stop_tab_top / 2 - 0.1))
 
 end_stop = Box(up_w + 2 * wall, stop_h, pibox_stop, align=(Align.CENTER, Align.MIN, Align.MIN))
 end_stop -= extrude(window, amount=pibox_stop)
+# Round the inner face's edges here: where they meet the ceiling, the union fills them back in
+end_stop = fillet(window_edges(end_stop, pibox_stop, 0), edge_top)
 part += Pos(0, y_up, 0) * end_stop
 
 # Keep the top slot closed near the end stop (overlap covers the rounded lip tips)
@@ -138,12 +152,14 @@ part += Pos(0, y_up + up_h, 0) * Box(up_open + 2, lip_t, top_closed,
                                      align=(Align.CENTER, Align.MIN, Align.MIN))
 
 # rounding pretty much every edge (round fillet at the top, chamfer at the bottom since fillet at the plate prints poorly)
-edge_bed, edge_top = 0.6, 1.0
 outline = Rectangle(out_w, out_h, align=bottom)
 envelope = extrude(fillet(outline.vertices(), outer_r), amount=length)
 envelope = chamfer(envelope.faces().sort_by(Axis.Z)[0].edges(), edge_bed)
 envelope = fillet(envelope.faces().sort_by(Axis.Z)[-1].edges(), edge_top)
 part &= envelope
+
+# Chamfer the window on the bed face, once the stop and the closed top are one solid
+part = chamfer(window_edges(part, 0, y_up), edge_bed)
 
 # Interlock section (to be carved out of the main bracket and added to the C-plate)
 interlock = Box(cplate_wid, web / 2, il_len, align=(Align.CENTER, Align.MIN, Align.MIN))
