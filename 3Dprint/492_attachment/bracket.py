@@ -16,6 +16,10 @@ pibox_stop = 2            # end stop thickness, along Z
 # Left/right are as seen looking at the stop end (Z = 0), so left is +X.
 stop_lip_left = 15.0
 stop_lip_right = 8.0
+# Extra stop tabs running from the left lip toward the right one
+stop_tab_len = 55.0 - stop_lip_left       # along X, measured from the left lip's inner edge
+stop_tab_top = 7.0                        # reach down from the upper channel's ceiling
+stop_tab_bottom = 18.0                    # reach up from the upper channel's floor (the web)
 neck_w = 90
 top_closed = 10.0         # length of top slot left closed at the stop end
 pibox_r = 2.0
@@ -110,6 +114,11 @@ window_w = up_w - stop_lip_left - stop_lip_right
 end_stop = Box(up_w + 2 * wall, stop_h, pibox_stop, align=(Align.CENTER, Align.MIN, Align.MIN))
 end_stop -= Pos(-up_w / 2 + stop_lip_right, 0, 0) * Box(window_w, stop_h, pibox_stop,
                                                         align=(Align.MIN, Align.MIN, Align.MIN))
+tab_x = up_w / 2 - stop_lip_left    # inner edge of the left (+X) lip
+end_stop += Pos(tab_x, 0, 0) * Box(stop_tab_len, stop_tab_bottom, pibox_stop,
+                                   align=(Align.MAX, Align.MIN, Align.MIN))
+end_stop += Pos(tab_x, up_h, 0) * Box(stop_tab_len, stop_tab_top, pibox_stop,
+                                      align=(Align.MAX, Align.MAX, Align.MIN))
 part += Pos(0, y_up, 0) * end_stop
 
 # Keep the top slot closed near the end stop (overlap covers the rounded lip tips)
