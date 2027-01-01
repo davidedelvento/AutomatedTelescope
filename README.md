@@ -71,7 +71,7 @@ Details are in [STATUS](docs/STATUS.md).
 
 ## Documentation
 
-To build one, read in this order. Start the [breadboard tests](docs/test.md) before soldering.
+Start the [breadboard tests](docs/test.md) before soldering.
 
 | Read | To |
 |---|---|
