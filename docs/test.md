@@ -8,7 +8,7 @@ keep the RJ-12 cable to the mount unplugged** until step 3 is done.
 ## 1. One channel with a switch
 
 A switch stands in for the computer and the optocoupler for one hand-controller button. This checks that the
-optocoupler, transistor and resistors suit your mount. Connect only one direction pin and the common pin of the
+optocoupler, transistor and resistors suit your mount. Power it from 5 V (a USB charger or 3 AA cells). Connect only one direction pin and the common pin of the
 mount, with the motors unloaded.
 
 ![single channel](images/1_first_test_optocoupler_breadboard.svg)

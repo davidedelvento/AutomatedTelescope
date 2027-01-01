@@ -33,9 +33,9 @@ the resulting images)
 
 ## How it is achieved
 
-A small computer at the telescope (a Raspberry Pi 5 or a NUC) takes the pictures
-(with gphoto2 connecting to a camera), plate solves them (with ASTAP or
-StellarSolver) and, through a Raspberry Pi Pico wired to
+A small computer at the telescope (a Raspberry Pi 5; a NUC should also work but is untested) takes the pictures
+(with gphoto2 connecting to a camera), plate solves them (with ASTAP;
+StellarSolver is a possible alternative, not yet supported) and, through a Raspberry Pi Pico wired to
 the mount with four optocouplers, "presses" the mount's direction buttons for
 timed intervals, basically providing some sort of auto-guide and some sort of
 GoTo. The loop "solve, compute the position offset, send a timed pulse, solve again"

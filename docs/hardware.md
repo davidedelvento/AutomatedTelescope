@@ -5,6 +5,7 @@
 Four optocouplers act as extra buttons, in parallel with the hand controller, on the 492’s HC/CCD jack (RJ-12). They
 keep the mount electrically separate from the computer; relays would also work. Before soldering, run the
 [breadboard tests](test.md#1-one-channel-with-a-switch).
+Their diagrams are drawn by [images/breadboard.py](images/breadboard.py).
 
 ## Parts
 
