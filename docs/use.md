@@ -1,6 +1,7 @@
 # Use
 
-The automated plate-solve loop is not written yet (see [STATUS.md](STATUS.md)). This is what works today.
+The automated plate-solve loop is not written yet (see [STATUS.md](STATUS.md)). This is what works today,
+which obviously is not yet fully automated as the final goal of this project.
 
 ## Safety
 
@@ -16,7 +17,8 @@ mount during first runs, and keep the firmware's `max_ms` limit low.
 
 ## G/S speed
 
-Set it by hand on the drive box: **4x** sidereal, or slower with a barlow. The drive resets to 0.3x at every power-up.
+Set it by hand on the drive box: **4x** sidereal, or slower with a long focal length (e.g. when using a
+barlow lens). The drive resets to 0.3x at every power-up, so this must be repeated at every use.
 
 ## Moving the mount
 
