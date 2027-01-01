@@ -110,7 +110,7 @@ above_floor = Pos(0, y_up, 0) * Box(out_w, out_h, 3 * length,
 part -= (Pos(0, 0, length) * lead_in(up_void, entry_pi)) & above_floor
 
 edge_bed, edge_top = 0.6, 1.0    # bed-side chamfer, top-side fillet
-root_r = 1.0                     # fillet where the end stop joins the channel
+root_r = 2.0                     # fillet where the end stop joins the channel
 
 def window_edges(shape, z, y0):
     """Edges of the end stop's window in the plane at height z, with its floor at y0."""
@@ -149,8 +149,10 @@ end_stop = fillet(window_edges(end_stop, pibox_stop, 0), edge_top)
 part += Pos(0, y_up, 0) * end_stop
 
 # Keep the top slot closed near the end stop (overlap covers the rounded lip tips)
-part += Pos(0, y_up + up_h, 0) * Box(up_open + 2, lip_t, top_closed,
-                                     align=(Align.CENTER, Align.MIN, Align.MIN))
+# Its top edge at the open end is rounded for handling (before merging: filleting later fails)
+closed = Box(up_open + 2, lip_t, top_closed, align=(Align.CENTER, Align.MIN, Align.MIN))
+end_edge = closed.edges().filter_by(Axis.X).group_by(Axis.Z)[-1].sort_by(Axis.Y)[-1]
+part += Pos(0, y_up + up_h, 0) * fillet(end_edge, edge_top)
 
 # rounding pretty much every edge (round fillet at the top, chamfer at the bottom since fillet at the plate prints poorly)
 outline = Rectangle(out_w, out_h, align=bottom)
@@ -171,6 +173,15 @@ root = plug - fillet(plug.faces().sort_by(Axis.Z)[0].edges(), root_r)
 clear_of = Pos(0, y_up) * offset(window, amount=edge_top)
 root -= Pos(0, 0, pibox_stop) * extrude(clear_of, amount=3 * root_r)
 part += root
+
+# Same fillet where the closed top section meets the lips, at the end of the top slot,
+# made the same way: a plug shaped like the slot, with the sides of its end rounded
+slot = Pos(0, y_up + up_h) * Rectangle(up_open + 2, lip_t, align=bottom) - profile
+plug = Pos(0, 0, top_closed) * extrude(slot.faces()[0], amount=3 * root_r, dir=(0, 0, 1))
+sides = plug.faces().sort_by(Axis.Z)[0].edges().filter_by(lambda e: e.bounding_box().size.Y > 0.1)
+# stop short of the rounded top edge, so that no points stick up beside it
+below = Box(out_w, out_h - edge_top, length, align=(Align.CENTER, Align.MIN, Align.MIN))
+part += (plug - fillet(sides, root_r)) & below
 
 # Interlock section (to be carved out of the main bracket and added to the C-plate)
 interlock = Box(cplate_wid, web / 2, il_len, align=(Align.CENTER, Align.MIN, Align.MIN))
