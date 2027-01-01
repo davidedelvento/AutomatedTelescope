@@ -3,6 +3,8 @@
 Run them in this order. Steps 1 and 2 use a breadboard, before you solder anything. Step 1 needs the mount; **after it,
 keep the RJ-12 cable to the mount unplugged** until step 3 is done.
 
+See [parts](hardware.md#parts) for more details on what you will need to purchase (or find in your electronics drawer).
+
 [One channel](#1-one-channel-with-a-switch) · [Four channels](#2-four-channels-with-the-pico) · [Firmware](#3-firmware-first-run) · [Pi](#4-raspberry-pi) · [Software](#software-tests)
 
 ## 1. One channel with a switch
@@ -43,9 +45,10 @@ Repeat for channels 1 to 4:
 
 ## 3. Firmware first run
 
-Install the [firmware](software.md#pico-firmware), then run these with `python3 slewctl.py` from `pico/fw/`.
+You have already installed the [firmware](software.md#pico-firmware) from the previous test, if not go back to that step.
+Then run these with `python3 slewctl.py` from `pico/fw/`.
 
-1. `status` -> `OK ... state=idle outputs=0000`.
+1. `status` -> `OK ... state=idle outputs=0000` (sometimes the very first try fails but subsequent ones succeed).
 2. `nudge 1 5000` with the multimeter on optocoupler pin 2 of channel 1: low (about 0.1-0.4 V) for 5 s, then back above 4 V. Repeat for 2-4.
 3. `slew N 3000 200`: channel 1 low, 200 ms later channel 2 low too, both release together after 3 s.
 4. `stop` during a move releases immediately.

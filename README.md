@@ -8,7 +8,7 @@ Accurate polar alignment, autoguide and
 short exposure stacking in tools like [Siril](https://siril.org/)
 help, but the author desired more. In particular, he wanted autoguiding
 without too much additional equipment and additional
-automation to be able to stay warm during most of the imaging.
+automation to be able to stay warm during most of the imaging sessions.
 
 ### In more details
 

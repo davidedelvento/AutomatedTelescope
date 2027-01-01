@@ -73,7 +73,7 @@ What is verified, what is not, what comes next, and why. For the goal, see the [
 - The drive keeps tracking whatever happens; the Pico cannot stop it. Ideas for later: periodically reverse RA, or
   switch the drive's power.
 
-## Open questions
+## Additional functionality not designed yet
 
 - Default `map_*` gives N/S to channels 1 and 2, which are RA on the author’s wiring.
 - Bracket: update it for the printed enclosure (it still uses a placeholder).
