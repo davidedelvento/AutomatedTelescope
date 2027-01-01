@@ -21,8 +21,8 @@ releases the outputs, and the watchdog resets the board 2 s later (by design).
 
 ## Raspberry Pi
 
-Tested target: Raspberry Pi 5 (the author used 4 GB which seems a sweet point between cost and performance), headless,
-64-bit Raspberry Pi OS Lite. Lite also avoids a desktop file manager grabbing the camera.
+Tested target: Raspberry Pi 5 (the author uses one with 4 GB of RAM which seems a sweet point between cost
+and performance), headless, 64-bit Raspberry Pi OS Lite. Lite also avoids a desktop file manager grabbing the camera.
 
 ### SD card
 
