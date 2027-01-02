@@ -149,10 +149,26 @@ end_stop = fillet(window_edges(end_stop, pibox_stop, 0), edge_top)
 part += Pos(0, y_up, 0) * end_stop
 
 # Keep the top slot closed near the end stop (overlap covers the rounded lip tips)
-# Its top edge at the open end is rounded for handling (before merging: filleting later fails)
-closed = Box(up_open + 2, lip_t, top_closed, align=(Align.CENTER, Align.MIN, Align.MIN))
-end_edge = closed.edges().filter_by(Axis.X).group_by(Axis.Z)[-1].sort_by(Axis.Y)[-1]
-part += Pos(0, y_up + up_h, 0) * fillet(end_edge, edge_top)
+# It is one piece: the plan view is drawn with rounded slot-end corners (root_r), then the
+# edges of both faces are rounded to match the lip tips (1 mm), so the curves blend.
+notch_len = root_r + 2
+notch = Rectangle(up_open, notch_len, align=(Align.CENTER, Align.MIN))
+notch = fillet(notch.vertices().group_by(Axis.Y)[0], root_r)
+plan = Rectangle(up_open + 4, top_closed + notch_len, align=(Align.CENTER, Align.MIN))
+plan -= Pos(0, top_closed) * notch
+closed = extrude(Plane.XZ * plan, amount=lip_t, dir=(0, 1, 0))
+# the plan is drawn with its Y along the model's Z
+assert isclose(closed.bounding_box().max.Z, top_closed + notch_len, abs_tol=1e-3)
+rim = closed.edges().filter_by(
+    lambda e: (isclose(e.bounding_box().max.Y, 0, abs_tol=1e-3) or
+               isclose(e.bounding_box().min.Y, lip_t, abs_tol=1e-3))
+    and abs(e.center().X) < up_open / 2 + 1e-3
+    and top_closed - 1e-3 < e.center().Z < top_closed + notch_len - 1e-3)
+# Take the lips out over the same stretch first: merging overlapping rounded faces
+# gives an invalid solid in build123d 0.14.0
+part -= Pos(0, y_up + up_h, 0) * Box(up_open + 4, lip_t, top_closed + notch_len,
+                                     align=(Align.CENTER, Align.MIN, Align.MIN))
+part += Pos(0, y_up + up_h, 0) * fillet(rim, 1.0)
 
 # rounding pretty much every edge (round fillet at the top, chamfer at the bottom since fillet at the plate prints poorly)
 outline = Rectangle(out_w, out_h, align=bottom)
@@ -174,14 +190,6 @@ clear_of = Pos(0, y_up) * offset(window, amount=edge_top)
 root -= Pos(0, 0, pibox_stop) * extrude(clear_of, amount=3 * root_r)
 part += root
 
-# Same fillet where the closed top section meets the lips, at the end of the top slot,
-# made the same way: a plug shaped like the slot, with the sides of its end rounded
-slot = Pos(0, y_up + up_h) * Rectangle(up_open + 2, lip_t, align=bottom) - profile
-plug = Pos(0, 0, top_closed) * extrude(slot.faces()[0], amount=3 * root_r, dir=(0, 0, 1))
-sides = plug.faces().sort_by(Axis.Z)[0].edges().filter_by(lambda e: e.bounding_box().size.Y > 0.1)
-# stop short of the rounded top edge, so that no points stick up beside it
-below = Box(out_w, out_h - edge_top, length, align=(Align.CENTER, Align.MIN, Align.MIN))
-part += (plug - fillet(sides, root_r)) & below
 
 # Interlock section (to be carved out of the main bracket and added to the C-plate)
 interlock = Box(cplate_wid, web / 2, il_len, align=(Align.CENTER, Align.MIN, Align.MIN))
