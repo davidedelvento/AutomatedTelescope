@@ -1,22 +1,37 @@
-# Status and decisions
+# Handoff: putting it together
 
-Last updated 2026-12-31.
-What is verified, what is not, what comes next, and why. For the goal, see the [overview](../../README.md).
+Last updated 2027-01-01. Where to resume work. What is verified and the decisions taken are in
+[STATUS](../STATUS.md); build, test and use instructions are in [docs/](../README.md).
 
-## Next (suggested order)
+## How to work
 
-1. Desk tests on the Pi that need no sky: `solvetest.py camera-info` (then fill in `camera.set_config`), a first
-   `solvetest.py shoot`, and `speedtest` (ASTAP `-z` on a 24 MP frame). I think this is done according to [STATUS](../STATUS.md)
-2. Bench-check the UART jumpers ([checklist](../test.md#3-firmware-first-run)), and measure the LED
-   current when the Pico is powered through VSYS. Update `STATUS.md` with what you find. This cannot be done with the
-   perfboard, replace with an end-to-end test instead
-3. Decide the capture strategy for imaging runs: solving needs JPEG (`astap_cli` does not read NEF), stacking wants RAW.
-   Either shoot RAW+JPEG and solve the JPEG, or take separate short solve exposures between imaging frames. What is there
-   to decide here? RAW+JPEG seems best, what drawback does it have?
-4. Shared module: solve log, plausibility gates, failure counter, `notify()` (see "Designed, not built yet").
-5. Calibration stages on a clear night, 102 mm refractor first with the drive at 4x. Directions are labelled provisionally:
+- **Save the usage allowance.** Read this file, then only what the task needs. Say so before anything large.
+- Discuss and ask before building; do not assume. What the user says about the hardware overrides the docs.
+- Handoffs are only for resuming work: no other document should link to them.
+- [0_slew_controller_gm8_492.md](0_slew_controller_gm8_492.md) is background and partly outdated (for example R2 is now
+  5.1 kΩ). Do not read it unless needed.
+
+## Where things stand
+
+Perfboard built, enclosure printed, mount moves correctly over USB. UART not tried on hardware. The capture-then-solve
+step has not run on the real camera. The bracket still has a placeholder.
+
+## TODO
+
+1. UART end-to-end test on the assembled unit, on the mount ([wiring](../hardware.md#wiring-the-pico-to-the-pi),
+   [Pi setup](../software.md#uart-link)). The bench checklist cannot be done with the perfboard. Use short moves, and also
+   pull a data jumper during a move: it must stop about 2 s later. Then update STATUS. For later
+3. Monitor the Pi's temperature in the closed case, both hot and cold (`pi/sysmon.py`), and then adjust the enclosure
+   (vents in the lid, or close openings from the bracket). Done: when running `solvetest.py fovtest` at room temperature,
+   which took 2 minutes, the temperature climbed to 72 C and remained there. In the cold will be fine.
+4. Desk tests on the Pi: `solvetest.py camera-info` (then fill in `camera.set_config`), a first `solvetest.py shoot`, and
+   `speedtest`. STATUS does **not** show these as done: only `gphoto2` taking a picture and ASTAP solving. Done.
+5. Capture strategy for imaging runs. Proposal: RAW+JPEG, solving the JPEG and stacking the RAW. The drawback is larger
+   and slower downloads and more storage per frame. JPEG will be deleted immediately after solve, unless there is a problem.
+6. Shared module: solve log, plausibility gates, failure counter, `notify()` (see "Designed, not built yet").
+7. Calibration stages on a clear night, 102 mm refractor first with the drive at 4x. Directions are labelled provisionally:
    which of channels 1 and 2 is east, and which of 3 and 4 is north, comes out of the calibration.
-6. Recentering loop; then the horizon profile, alarm path and optional hour-angle limit.
+8. Recentering loop; then the horizon profile, alarm path and optional hour-angle limit.
 
 ## Designed, not built yet
 
