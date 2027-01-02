@@ -48,7 +48,11 @@ class Rig:
         self.count = 0
         self.disk_warned = False
         self.solve_s = 15.0
-        self.last = None
+        self.last = self.last_sol = None
+        c = cfg.data.get("camera", {})
+        self.base = dict(cam.set_config)
+        # extra camera settings per kind of frame, on top of set_config
+        self.modes = {"solve": {}, "nav": c.get("nav_config", {}), "raw": c.get("raw_config", {})}
 
     # ---- health ----
     def check_disk(self):
@@ -60,6 +64,31 @@ class Rig:
         if free < self.a.disk_warn and not self.disk_warned:
             notify("LOUD", "disk space low: %.0f%% free" % free)
             self.disk_warned = True
+
+    def status(self):
+        u = shutil.disk_usage(self.cam.outdir)
+        try:
+            m = re.search(r"Current:\s*(\S+)", self.cam.get_config("batterylevel"))
+        except CameraError:
+            m = None
+        try:
+            temp = "%.0f C" % (int(Path("/sys/class/thermal/thermal_zone0/temp").read_text()) / 1000)
+        except (OSError, ValueError):
+            temp = "unknown"
+        notify("INFO", "battery %s, disk %.0f%% free (%.1f GB), Pi %s" % (
+            m.group(1) if m else "unknown", 100.0 * u.free / u.total, u.free / 1e9, temp))
+
+    def fov_arcmin(self):
+        """Short side of the field of view."""
+        f = optics.effective_focal(self.cfg.setup(self.setup))
+        return math.degrees(2 * math.atan(self.cfg.sensor()[1] / 2 / f)) * 60
+
+    def set_tolerances(self):
+        auto = 0.05 * self.fov_arcmin()
+        self.a.tol = self.a.tol or auto
+        self.a.drift = self.a.drift or auto
+        notify("INFO", "field %.0f arcmin: goto tolerance %.1f, recentre beyond %.1f arcmin" % (
+            self.fov_arcmin(), self.a.tol, self.a.drift))
 
     def check_battery(self):
         try:
@@ -73,7 +102,13 @@ class Rig:
 
     def check_settings(self):
         """A value that is not an exact choice can be read as a list index."""
-        for k, v in self.cam.set_config.items():
+        pairs = list(self.base.items())
+        for extra in self.modes.values():
+            for k in extra:
+                if k not in self.base:
+                    raise Abort("%r is in nav_config/raw_config, so set_config needs it too" % k)
+            pairs += extra.items()
+        for k, v in pairs:
             out = self.cam.get_config(k)
             choices = [c.strip() for c in re.findall(r"^Choice: \d+ (.*)$", out, re.M)]
             if choices and str(v) not in choices:
@@ -82,8 +117,9 @@ class Rig:
                     raise Abort("fix camera.set_config in slewcal.json")
 
     # ---- camera ----
-    def shoot(self):
-        """Take one frame, return the JPEG path."""
+    def shoot(self, mode="nav"):
+        """Take one frame of a kind: "nav", "solve" or "raw" (not to be solved)."""
+        self.cam.set_config = dict(self.base, **self.modes[mode])
         self.check_disk()
         self.count += 1
         name = time.strftime("cap_%Y%m%d_%H%M%S") + "_%04d" % self.count
@@ -96,16 +132,18 @@ class Rig:
                 if attempt == 3:
                     raise Abort("camera keeps failing")
                 time.sleep(3)
+        if mode != "solve" and self.modes[mode]:
+            return img                      # settings chosen by the user for this kind
         if img.suffix.lower() not in (".jpg", ".jpeg"):
             raise Abort("no JPEG downloaded (%s): set the camera to NEF+JPEG" % img.name)
         if not img.with_suffix(".nef").exists() and not img.with_suffix(".NEF").exists():
             notify("WARN", "no NEF for %s: set the camera to NEF+JPEG (JPEG kept)" % img.name)
         return img
 
-    def discard(self, img):
-        """Delete a JPEG, but only if its NEF is safely there."""
+    def discard(self, img, throwaway=False):
+        """Delete a JPEG, but only if its NEF is there or it was never meant to be kept."""
         has_raw = img.with_suffix(".nef").exists() or img.with_suffix(".NEF").exists()
-        if has_raw and img.suffix.lower() in (".jpg", ".jpeg"):
+        if (has_raw or throwaway) and img.suffix.lower() in (".jpg", ".jpeg"):
             img.unlink(missing_ok=True)
 
     def keep_problem(self, img, why):
@@ -118,7 +156,7 @@ class Rig:
         with open(self.cam.outdir / "solves.jsonl", "a") as f:
             f.write(json.dumps(kw) + "\n")
 
-    def solve(self, img, hint=None):
+    def solve(self, img, hint=None, throwaway=False):
         t0 = time.monotonic()
         stored = self.cfg.setup(self.setup).get("measured_focal_mm")
         sol, _ = solver.solve_with_setup(
@@ -136,17 +174,17 @@ class Rig:
         if why:
             self.keep_problem(img, why)
             return None
-        self.discard(img)
+        self.discard(img, throwaway)
         return sol
 
     def where(self, hint=None, tries=3):
         hint = hint or self.last
         for _ in range(tries):
             t0 = time.monotonic()
-            sol = self.solve(self.shoot(), hint)
+            sol = self.solve(self.shoot(), hint, throwaway=bool(self.modes["nav"]))
             if sol:
                 self.solve_s = time.monotonic() - t0      # capture + solve
-                self.last = (sol.ra_deg, sol.dec_deg)
+                self.last, self.last_sol = (sol.ra_deg, sol.dec_deg), sol
                 notify("INFO", "at RA %.4f h  Dec %+.3f deg" % (sol.ra_deg / 15, sol.dec_deg))
                 return sol
             hint = None                                    # retry blind
@@ -176,9 +214,12 @@ class Rig:
 
     # ---- calibration ----
     def measure(self, kind, ch, ms):
-        # preload in the same direction so backlash is not part of the measurement
-        self.move("NUDGE", ch, min(ms, 1500))
-        a = self.where()
+        if kind == "NUDGE":
+            # preload in the same direction so backlash is not part of the measurement
+            self.move("NUDGE", ch, min(ms, 1500))
+            a = self.where()
+        else:
+            a = self.last_sol
         self.move(kind, ch, ms)
         b = self.where((a.ra_deg, a.dec_deg))
         if max(abs(a.dec_deg), abs(b.dec_deg)) > 70:
@@ -253,7 +294,7 @@ class Rig:
             legs = max(legs, n)
         return secs + (legs + 3) * self.solve_s
 
-    def goto(self, cal, sol, ra, dec, tol_arcsec):
+    def goto(self, cal, sol, ra, dec, tol_arcsec, imaging=False):
         best, stall = None, 0
         while True:
             moves, err = self.plan(cal, sol, ra, dec)
@@ -262,8 +303,12 @@ class Rig:
             notify("INFO", "%.1f arcmin to go" % (err / 60))
             stall = stall + 1 if best is not None and err > 0.9 * best else 0
             best = err if best is None else min(best, err)
-            if stall >= 5:
-                raise Abort("not converging (%.1f arcmin left); mount stopped" % (err / 60))
+            if stall >= self.a.retries:
+                msg = "not converging, %.1f arcmin left" % (err / 60)
+                if imaging or err / 60 <= 0.25 * self.fov_arcmin():
+                    notify("LOUD", msg + ": carrying on")
+                    return sol
+                raise Abort(msg + "; mount stopped")
             for d, dist in moves:
                 if dist * (math.cos(math.radians(dec)) if d in "EW" else 1) > tol_arcsec / 2:
                     kind, ms, _ = self.leg(cal, d, dist)
@@ -276,12 +321,16 @@ class Rig:
         every, good, bad = 10, 0, None       # bisection on the solve interval
         since, fails, sol_hint = 0, 0, (ra, dec)
         for i in range(1, n + 1):
-            img = self.shoot()
             since += 1
-            notify("INFO", "frame %d/%d" % (i, n))
+            solving = since >= every or i == n
+            t0 = time.monotonic()
+            img = self.shoot("solve" if solving else "raw")
+            notify("INFO", "frame %d/%d (%.1f s)" % (i, n, time.monotonic() - t0))
+            if i % self.a.status_every == 0:
+                self.status()
             if i % 10 == 0:
                 self.check_battery()
-            if since < every and i < n:
+            if not solving:
                 self.discard(img)
                 continue
             sol = self.solve(img, sol_hint)
@@ -306,7 +355,7 @@ class Rig:
                 every = max(1, (good + bad) // 2)
                 notify("INFO", "drifted %.1f arcmin: recentring" % (err / 60))
                 if i < n:
-                    sol = self.goto(cal, sol, ra, dec, self.a.drift * 30)
+                    sol = self.goto(cal, sol, ra, dec, self.a.drift * 30, imaging=True)
             elif err < self.a.drift * 30:
                 good = every
                 if bad is not None and bad - good <= 1:
@@ -345,8 +394,10 @@ def main():
     ap.add_argument("--skip-cal", action="store_true", help="reuse the saved calibration")
     ap.add_argument("--nudge-ms", type=int, default=4000)
     ap.add_argument("--slew-ms", type=int, default=4000)
-    ap.add_argument("--tol", type=float, default=3.0, help="goto tolerance, arcmin")
-    ap.add_argument("--drift", type=float, default=3.0, help="recentre beyond this, arcmin")
+    ap.add_argument("--tol", type=float, help="goto tolerance, arcmin (default 5%% of the field)")
+    ap.add_argument("--drift", type=float, help="recentre beyond this, arcmin (default 5%% of the field)")
+    ap.add_argument("--retries", type=int, default=10, help="moves without progress before giving up")
+    ap.add_argument("--status-every", type=int, default=20, help="frames between battery/disk reports")
     ap.add_argument("--max-leg", type=float, default=10.0, help="degrees between solves")
     ap.add_argument("--battery-warn", type=float, default=30)
     ap.add_argument("--disk-warn", type=float, default=30)
@@ -373,7 +424,9 @@ def main():
         else:
             input("Autocalibration moves all four directions. Set the drive speed, then press Enter. ")
             cal = rig.calibrate()
-        sol = rig.where()
+        sol = rig.last_sol or rig.where()
+        rig.set_tolerances()
+        rig.status()
         while True:
             ra, dec = ask_target()
             moves, err = rig.plan(cal, sol, ra, dec)
