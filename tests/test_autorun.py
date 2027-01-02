@@ -48,4 +48,8 @@ assert rig.plan(cal, sol, *target)[1] <= 180
 rig.image(cal, *target, 120)
 assert len(list(Path(d).glob("*.nef"))) == 120 and not list(Path(d).glob("*.jpg"))
 assert autorun.parse_angle("-00 30 00") == -0.5
+assert autorun.target_prefix(" Andromeda galaxy ", 0, 0) == "Andromeda_galaxy"
+assert autorun.target_prefix("", 83.82, -5.39) == "RA05h35m_Dec-05d23m"
+rig.prefix = "M31"; first = rig.shoot(); second = rig.shoot()
+assert (first.stem, second.stem) == ("M31_0001", "M31_0002")
 print("ALL PASS")

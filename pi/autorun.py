@@ -45,7 +45,7 @@ class Rig:
     def __init__(self, cfg, setup, cam, mount, a):
         self.cfg, self.setup, self.cam, self.mount, self.a = cfg, setup, cam, mount, a
         self.problem = cam.outdir / "problem"
-        self.count = 0
+        self.prefix = "pointing"
         self.disk_warned = False
         self.solve_s = 15.0
         self.last = self.last_sol = None
@@ -117,12 +117,18 @@ class Rig:
                     raise Abort("fix camera.set_config in slewcal.json")
 
     # ---- camera ----
+    def next_name(self):
+        """prefix_NNNN, one past the highest number already on disk (never overwrite)."""
+        pat = re.compile(re.escape(self.prefix) + r"_(\d+)\.")
+        used = [int(m.group(1)) for d in (self.cam.outdir, self.problem) if d.is_dir()
+                for f in d.iterdir() for m in [pat.match(f.name)] if m]
+        return "%s_%04d" % (self.prefix, max(used, default=0) + 1)
+
     def shoot(self, mode="nav"):
         """Take one frame of a kind: "nav", "solve" or "raw" (not to be solved)."""
         self.cam.set_config = dict(self.base, **self.modes[mode])
         self.check_disk()
-        self.count += 1
-        name = time.strftime("cap_%Y%m%d_%H%M%S") + "_%04d" % self.count
+        name = self.next_name()
         for attempt in (1, 2, 3):
             try:
                 img = self.cam.capture(name)
@@ -233,6 +239,7 @@ class Rig:
         return d_e, d_n, dra, b.dec_deg - a.dec_deg
 
     def calibrate(self):
+        self.prefix = "cal"
         self.read_limits()
         dmap, nudge = {}, {}
         for ch in (1, 2, 3, 4):
@@ -374,13 +381,24 @@ def parse_angle(text):
     return -v if parts[0].startswith("-") else v
 
 
+def target_prefix(name, ra, dec):
+    """File name prefix: the target's name, or its RA/Dec if left blank."""
+    name = re.sub(r"[^\w+-]+", "_", name.strip()).strip("_")
+    if name:
+        return name
+    h = round(ra / 15.0 * 60) % 1440
+    d = round(abs(dec) * 60)
+    return "RA%02dh%02dm_Dec%s%02dd%02dm" % (h // 60, h % 60, "-" if dec < 0 else "+", d // 60, d % 60)
+
+
 def ask_target():
     while True:
         try:
             ra = parse_angle(input("Target RA J2000, hours (e.g. 5 35 17): "))
             dec = parse_angle(input("Target Dec J2000, degrees (e.g. -5 23 28): "))
             if 0 <= ra < 24 and -90 <= dec <= 90:
-                return ra * 15.0, dec
+                name = input("Target name (blank = use RA/Dec): ")
+                return ra * 15.0, dec, target_prefix(name, ra * 15.0, dec)
         except ValueError:
             pass
         print("Not understood, try again.")
@@ -428,7 +446,7 @@ def main():
         rig.set_tolerances()
         rig.status()
         while True:
-            ra, dec = ask_target()
+            ra, dec, prefix = ask_target()
             moves, err = rig.plan(cal, sol, ra, dec)
             print("Move %s.  Estimated time %.1f min." % (
                 ", ".join("%.1f deg %s" % (x / 3600, d) for d, x in moves), rig.estimate(cal, moves) / 60))
@@ -436,6 +454,7 @@ def main():
             if input("Slew there? [y/N] ").lower() == "y":
                 break
         n = int(input("Number of images: "))
+        rig.prefix = prefix
         sol = rig.goto(cal, sol, ra, dec, a.tol * 60)
         notify("INFO", "on target")
         rig.image(cal, ra, dec, n)
