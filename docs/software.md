@@ -49,7 +49,7 @@ This sets the password to `raspberry`: change it after the first login.
 ### Packages
 
 ```
-sudo apt install vim tmux gphoto2 astap-cli python3-serial
+sudo apt install vim tmux gphoto2 astap-cli python3-serial libimage-exiftool-perl
 ```
 
 - If `astap-cli` is not packaged, get the arm64 build and a star database from [hnsky.org](https://www.hnsky.org) (ASTAP).
