@@ -29,6 +29,8 @@ pibox_r = 2.0
 clear = 0.5        # gap per side
 
 # Bracket
+drop = 25.0        # how far the Pi box section and its end stop reach below Z = 0
+hug_len = 65.0     # Pi box side walls and top lips, from the end stop's inner face
 length = 90.0      # along the slide; use 15 for a test slice
 wall = 4.0         # minimum side wall
 web = 14.5         # plate between the two channels
@@ -88,7 +90,7 @@ tips = profile.vertices().filter_by(
 sharp = profile
 profile = fillet(tips, 1.0)
 
-part = extrude(profile, amount=length)
+part = Pos(0, 0, -drop) * extrude(profile, amount=length + drop)
 
 entry_492, entry_pi = 1.5, 1.5
 
@@ -146,7 +148,7 @@ end_stop = Box(up_w + 2 * wall, stop_h, pibox_stop, align=(Align.CENTER, Align.M
 end_stop -= extrude(window, amount=pibox_stop)
 # Round the inner face's edges here: where they meet the ceiling, the union fills them back in
 end_stop = fillet(window_edges(end_stop, pibox_stop, 0), edge_top)
-part += Pos(0, y_up, 0) * end_stop
+part += Pos(0, y_up, -drop) * end_stop
 
 # Keep the top slot closed near the end stop (overlap covers the rounded lip tips)
 # It is one piece: the plan view is drawn with rounded slot-end corners (root_r), then the
@@ -166,29 +168,54 @@ rim = closed.edges().filter_by(
     and top_closed - 1e-3 < e.center().Z < top_closed + notch_len - 1e-3)
 # Take the lips out over the same stretch first: merging overlapping rounded faces
 # gives an invalid solid in build123d 0.14.0
-part -= Pos(0, y_up + up_h, 0) * Box(up_open + 4, lip_t, top_closed + notch_len,
+part -= Pos(0, y_up + up_h, -drop) * Box(up_open + 4, lip_t, top_closed + notch_len,
                                      align=(Align.CENTER, Align.MIN, Align.MIN))
-part += Pos(0, y_up + up_h, 0) * fillet(rim, 1.0)
+part += Pos(0, y_up + up_h, -drop) * fillet(rim, 1.0)
 
 # rounding pretty much every edge (round fillet at the top, chamfer at the bottom since fillet at the plate prints poorly)
 outline = Rectangle(out_w, out_h, align=bottom)
-envelope = extrude(fillet(outline.vertices(), outer_r), amount=length)
+envelope = Pos(0, 0, -drop) * extrude(fillet(outline.vertices(), outer_r), amount=length + drop)
 envelope = chamfer(envelope.faces().sort_by(Axis.Z)[0].edges(), edge_bed)
 envelope = fillet(envelope.faces().sort_by(Axis.Z)[-1].edges(), edge_top)
 part &= envelope
 
 # Chamfer the window on the bed face, once the stop and the closed top are one solid
-part = chamfer(window_edges(part, 0, y_up), edge_bed)
+part = chamfer(window_edges(part, -drop, y_up), edge_bed)
 
 # Fillet the root of the end stop, where its inner face meets the channel (strength).
 # Kept small so that the Pi box still seats against the stop. Filleting the finished part
 # fails, so take the sliver left by rounding the end of a channel-shaped plug.
-plug = Pos(0, 0, pibox_stop) * extrude(cavity(up_w, up_h, y_up, pibox_r, pibox_r), amount=3 * root_r)
+plug = Pos(0, 0, pibox_stop - drop) * extrude(cavity(up_w, up_h, y_up, pibox_r, pibox_r), amount=3 * root_r)
 root = plug - fillet(plug.faces().sort_by(Axis.Z)[0].edges(), root_r)
 # none over the window, including the rounding of its edges
 clear_of = Pos(0, y_up) * offset(window, amount=edge_top)
-root -= Pos(0, 0, pibox_stop) * extrude(clear_of, amount=3 * root_r)
+root -= Pos(0, 0, pibox_stop - drop) * extrude(clear_of, amount=3 * root_r)
 part += root
+
+# Below Z = 0 keep only the web and above; the 492 section still starts at Z = 0
+split = y_low + low_h          # ceiling of the lower channel
+below = Pos(0, -1, -drop - 1) * Box(out_w + 2, split + 1, drop + 1 + edge_bed,
+                                    align=(Align.CENTER, Align.MIN, Align.MIN))
+keep = extrude(fillet(outline.vertices(), outer_r), amount=2)
+part -= below - chamfer(keep.faces().sort_by(Axis.Z)[0].edges(), edge_bed)
+underside = part.edges().filter_by(
+    lambda e: isclose(e.bounding_box().min.Y, split, abs_tol=1e-3)
+    and isclose(e.bounding_box().max.Y, split, abs_tol=1e-3)
+    and e.center().Z < -1e-3)
+part = chamfer(underside, edge_bed)
+
+# End the Pi box side walls and top lips early; the web below them stays full length
+hug_end = pibox_stop - drop + hug_len
+above = Pos(0, y_up, hug_end - edge_top) * Box(out_w + 2, out_h - y_up + 1, length + drop,
+                                              align=(Align.CENTER, Align.MIN, Align.MIN))
+keep = Pos(0, 0, -drop) * extrude(fillet(outline.vertices(), outer_r), amount=hug_end + drop)
+part -= above - fillet(keep.faces().sort_by(Axis.Z)[-1].edges(), edge_top)
+part -= (Pos(0, 0, hug_end) * lead_in(up_void, entry_pi)) & above_floor
+# round the side edges that this leaves on the web
+ledge = part.edges().filter_by(Axis.Z).filter_by(
+    lambda e: isclose(abs(e.center().X), out_w / 2, abs_tol=1e-3)
+    and isclose(e.center().Y, y_up, abs_tol=1e-3))
+part = fillet(ledge, edge_top)
 
 
 # Interlock section (to be carved out of the main bracket and added to the C-plate)
